@@ -1,6 +1,6 @@
 name: Deploy Web (Production)
 
-# Deploy murni lewat CI/CD (GitHub Actions → wrangler deploy), BUKAN
+# Deploy murni lewat CI/CD (GitHub Actions → cf deploy --prebuilt), BUKAN
 # Cloudflare Pages. Web pakai Workers karena SSR (lihat docs/web/web-base-stack.md).
 #
 # Setup sekali di Cloudflare (manual):
@@ -87,8 +87,8 @@ jobs:
           # GA4 Measurement ID (publik, ikut di bundle JS).
           VITE_GA_MEASUREMENT_ID: G-P47BPQ00YP
 
-      # --name sambasku-web-prod: Worker produksi terpisah dari staging
-      # (sambasku-web-staging) maupun default (sambasku-web).
+      # Build Output di .cloudflare/output (vite-plugin v2). Nama Worker
+      # produksi dari cloudflare.config.ts mode=production (bukan --name).
       - name: Pastikan bucket sitemap ada
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -96,11 +96,11 @@ jobs:
         run: bash scripts/ensure-sitemap-bucket.sh
 
       - name: Deploy ke Cloudflare Workers
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config dist/server/wrangler.json --name sambasku-web-prod
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: 'false'
+        run: pnpm deploy:prebuilt
 
       # Pentest W-01/B-01: CSP yang ter-deploy WAJIB memuat semua host fallback -
       # drift ini pernah mematikan failover circuit breaker di browser.

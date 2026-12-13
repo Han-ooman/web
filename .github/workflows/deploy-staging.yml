@@ -1,6 +1,6 @@
 name: Deploy Web (Staging)
 
-# Deploy murni lewat CI/CD (GitHub Actions → wrangler deploy), BUKAN
+# Deploy murni lewat CI/CD (GitHub Actions → cf deploy --prebuilt), BUKAN
 # Cloudflare Pages. Web pakai Workers karena SSR (lihat docs/web/web-base-stack.md).
 #
 # Setup sekali di Cloudflare (manual):
@@ -73,8 +73,8 @@ jobs:
           VITE_APP_URL: https://sambasku-web-staging.iamutaki.com
           VITE_APP_NAME: Kamus Sambas (Staging)
 
-      # Config hasil build (dist/server/wrangler.json) dipakai, dengan
-      # override --name agar tidak menimpa Worker produksi.
+      # Build Output di .cloudflare/output (vite-plugin v2). Nama Worker
+      # staging dari cloudflare.config.ts mode=staging (bukan --name).
       - name: Pastikan bucket sitemap ada
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -82,11 +82,11 @@ jobs:
         run: bash scripts/ensure-sitemap-bucket.sh
 
       - name: Deploy ke Cloudflare Workers
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config dist/server/wrangler.json --name sambasku-web-staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_SEND_TELEMETRY: 'false'
+        run: pnpm deploy:prebuilt
 
       # Pentest BH-01: `staging` sempat lint-red BERTAHAN, jadi tidak ada yang
       # pernah deploy ke sini - dan ini persis sebabnya remediasi G-01/G-02
