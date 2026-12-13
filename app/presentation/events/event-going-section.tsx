@@ -1,5 +1,6 @@
 import { useState, useTransition } from 'react';
 import { Button, Group, Text } from '@mantine/core';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   eventDateReached,
@@ -10,7 +11,7 @@ import {
 import { readAccessToken } from '@/infrastructure/auth/access-token';
 
 function goingLabel(
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction,
   count: number,
   viewerGoing: boolean,
   reached: boolean,
