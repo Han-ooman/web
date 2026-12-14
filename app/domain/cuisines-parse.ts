@@ -6,6 +6,11 @@
  * camelCase). Keduanya dinormalkan ke satu bentuk [Cuisine].
  */
 
+import {
+  parseContentRelatedList,
+  type ContentRelatedLink,
+} from './content-related-link.ts';
+
 export interface CuisineImage {
   url: string;
   isMain: boolean;
@@ -36,6 +41,7 @@ export interface Cuisine {
   tags: string[];
   servingSuggestion?: string;
   sources: CuisineSource[];
+  related: ContentRelatedLink[];
 }
 
 function str(v: unknown): string | null {
@@ -120,6 +126,7 @@ export function parseCuisine(raw: unknown): Cuisine | null {
     tags: stringList(r.tags),
     servingSuggestion: str(r.servingSuggestion) ?? undefined,
     sources,
+    related: [],
   };
 }
 
@@ -139,7 +146,7 @@ export function parseCdnCuisines(body: unknown): Cuisine[] | null {
 export function parseApiCuisine(raw: unknown): Cuisine | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const r = raw as Record<string, unknown>;
-  return parseCuisine({
+  const parsed = parseCuisine({
     id: r.id,
     slug: r.slug,
     name: r.name,
@@ -182,6 +189,11 @@ export function parseApiCuisine(raw: unknown): Cuisine | null {
         })
       : r.sources,
   });
+  if (!parsed) return null;
+  return {
+    ...parsed,
+    related: parseContentRelatedList(r.related),
+  };
 }
 
 /** Cover list/kartu. List kosong -> null (placeholder). */

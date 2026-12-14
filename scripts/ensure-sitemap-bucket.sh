@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bucket R2 sitemap. Nama sama dengan wrangler.jsonc (binding SITEMAP).
+# Bucket R2 sitemap. Nama sama dengan cloudflare.config.ts (binding SITEMAP).
 # Token butuh izin Workers R2 Storage: Edit.
 set -euo pipefail
 

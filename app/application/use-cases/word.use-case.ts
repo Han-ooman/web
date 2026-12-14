@@ -1,5 +1,14 @@
 import { apiClient, type UnwrappedResult } from '@/infrastructure/api/api-client';
 import type { WordDetail, WordSummary, WordOfTheDay } from '@/domain/entities/word.entity';
+import { parseContentRelatedList } from '@/domain/content-related-link';
+
+function withParsedRelated(word: WordDetail): WordDetail {
+  const raw = word as WordDetail & { related?: unknown };
+  return {
+    ...word,
+    related: parseContentRelatedList(raw.related),
+  };
+}
 
 export interface SearchWordsParams {
   q: string;
@@ -117,14 +126,14 @@ export async function getWordOfDay(signal?: AbortSignal): Promise<WordOfTheDay> 
 
 export async function getWordDetail(id: string, signal?: AbortSignal): Promise<WordDetail> {
   const res = await apiClient<WordDetail>(`/words/${encodeURIComponent(id)}`, { signal });
-  return res.data;
+  return withParsedRelated(res.data);
 }
 
 export async function getWordByLemma(lemma: string, signal?: AbortSignal): Promise<WordDetail> {
   const res = await apiClient<WordDetail>(`/words/lemma/${encodeURIComponent(lemma)}`, {
     signal,
   });
-  return res.data;
+  return withParsedRelated(res.data);
 }
 
 export interface KbbiSuggestion {

@@ -30,6 +30,7 @@ import {
 import { getFixedT } from '@/application/i18n/i18n-instance';
 import { useLocalePath } from '@/application/i18n/use-locale';
 import { fetchUsahaBySlug, sendUsahaView } from '@/domain/usaha';
+import { RelatedSection } from '@/presentation/components/related-section';
 import {
   recordSlugViewOnce,
   SLUG_VIEW_PREFIX,
@@ -336,6 +337,8 @@ export default function UsahaDetailPage() {
             })}
           </SimpleGrid>
         )}
+
+        <RelatedSection items={usaha.related} fromKind="usaha" />
 
         <Anchor
           component={Link}

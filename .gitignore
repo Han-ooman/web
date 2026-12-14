@@ -5,6 +5,8 @@ tsconfig.tsbuildinfo
 /build
 /dist
 .wrangler
+.cloudflare/output
+.cloudflare/types
 # Env asli tidak masuk repo - hanya template *.example
 .env
 .env.*

@@ -31,6 +31,7 @@ import {
 import { getFixedT } from '@/application/i18n/i18n-instance';
 import { useLocalePath } from '@/application/i18n/use-locale';
 import { fetchEventBySlug, fetchEventImages } from '@/domain/events';
+import { RelatedSection } from '@/presentation/components/related-section';
 import { formatDateTimeId } from '@/application/utils/formatters';
 import { env } from '@/infrastructure/config/env';
 import {
@@ -374,6 +375,8 @@ export default function EventDetailPage() {
             {event.description}
           </Text>
         ) : null}
+
+        <RelatedSection items={event.related} fromKind="event" />
 
         {mapsUrl ? (
           <Button

@@ -43,6 +43,7 @@ import {
 } from '@/application/i18n/locales';
 import { getFixedT } from '@/application/i18n/i18n-instance';
 import { useLocalePath } from '@/application/i18n/use-locale';
+import { RelatedSection } from '@/presentation/components/related-section';
 import {
   ImageLightbox,
   LightboxTrigger,
@@ -294,6 +295,8 @@ export default function KulinerDetailPage() {
             ))}
           </Group>
         ) : null}
+
+        <RelatedSection items={c.related} fromKind="cuisine" />
 
         {c.sources.length > 0 ? (
           <>

@@ -1,3 +1,5 @@
+import type { ContentRelatedLink } from '../content-related-link.ts';
+
 export interface EncyclopediaCategory {
   id: string;
   name: string;
@@ -32,6 +34,7 @@ export interface EncyclopediaArticle {
   published_at: string | null;
   created_at: string;
   updated_at: string | null;
+  related?: ContentRelatedLink[];
 }
 
 export interface EncyclopediaArticleListItem {

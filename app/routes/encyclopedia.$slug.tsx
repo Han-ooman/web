@@ -43,6 +43,7 @@ import {
   AnalyticsEvents,
   trackEvent,
 } from "@/infrastructure/analytics/analytics";
+import { RelatedSection } from "@/presentation/components/related-section";
 
 export function meta({ params, loaderData }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
@@ -218,6 +219,8 @@ export default function EncyclopediaDetailPage() {
             {t("encyclopedia_suggestEdit")}
           </Button>
         </Group>
+
+        <RelatedSection items={article.related ?? []} fromKind="article" />
 
         <Divider my="xl" />
 

@@ -73,14 +73,16 @@ app/
 | `pnpm dev` | Dev server SSR di workerd (port 5173) |
 | `pnpm typecheck` | `react-router typegen` + `tsc -b` |
 | `pnpm lint` | ESLint (0 warning) |
-| `pnpm build` | Build production → `dist/client` + `dist/server` |
+| `pnpm build` | Build production → `.cloudflare/output` (+ `dist/`) |
 | `pnpm build:staging` | Build mode staging |
+| `pnpm deploy:prebuilt` | `cf deploy --prebuilt` dari Build Output |
 
 ## Deploy
 
 Deploy **murni lewat CI/CD** (`.github/workflows/deploy-staging.yml` /
 `deploy-production.yml`): push ke branch terkait → typecheck + lint +
-build → `wrangler deploy` memakai config di `dist/server/wrangler.json`.
+build → `cf deploy --prebuilt`. Nama Worker dari `cloudflare.config.ts`
+(mode Vite: staging → `sambasku-web-staging`, production → `sambasku-web-prod`).
 
 Custom domain Worker diikat sekali di dashboard Cloudflare
 (Workers → Domains & Routes). Staging harus tetap `*.iamutaki.com`

@@ -60,6 +60,9 @@ export const AnalyticsEvents = {
   bejelujorPublicOpen: 'bejelujor_public_open',
   /** Landing undangan silsilah (deeplink share). */
   bejelujorInviteOpen: 'bejelujor_invite_open',
+
+  /** Tap kartu Terkait lintas fitur - selaras mobile. */
+  contentRelatedOpen: 'content_related_open',
 } as const;
 
 export type AnalyticsEventName =

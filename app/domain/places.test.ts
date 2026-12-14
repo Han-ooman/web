@@ -20,7 +20,7 @@ test('placeLabel: kuliner selalu Kuliner walau type terisi', () => {
     placeLabel({
       id: '01X', slug: 'bubur-pedas', name: 'Bubur Pedas', category: 'kuliner',
       type: 'sejarah', lat: 1.3, lng: 109.3, shortDescription: 'd',
-      images: [], imageCount: 0, mapsUrl: null, related: [], sources: [],
+      images: [], imageCount: 0, mapsUrl: null, related: [], contentRelated: [], sources: [],
     }),
     'Kuliner',
   );
@@ -31,7 +31,7 @@ test('placeLabel: wisata pakai label type', () => {
     placeLabel({
       id: '01X', slug: 'istana', name: 'Istana', category: 'wisata',
       type: 'sejarah', lat: 1.3, lng: 109.3, shortDescription: 'd',
-      images: [], imageCount: 0, mapsUrl: null, related: [], sources: [],
+      images: [], imageCount: 0, mapsUrl: null, related: [], contentRelated: [], sources: [],
     }),
     'Sejarah',
   );
@@ -42,7 +42,7 @@ test('placeLabel: wisata tanpa type fallback Wisata', () => {
     placeLabel({
       id: '01X', slug: 'pantai', name: 'Pantai', category: 'wisata',
       type: null, lat: 1.3, lng: 109.3, shortDescription: 'd',
-      images: [], imageCount: 0, mapsUrl: null, related: [], sources: [],
+      images: [], imageCount: 0, mapsUrl: null, related: [], contentRelated: [], sources: [],
     }),
     'Wisata',
   );

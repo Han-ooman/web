@@ -3,6 +3,11 @@
  * Modul ini murni tanpa import alias supaya bisa diuji `node --test`.
  */
 
+import {
+  parseContentRelatedList,
+  type ContentRelatedLink,
+} from './content-related-link.ts';
+
 export type EventStatus = 'draft' | 'published' | 'archived';
 
 /**
@@ -71,6 +76,7 @@ export interface Event {
   updatedAt: string | null;
   goingCount: number;
   viewerGoing: boolean;
+  related: ContentRelatedLink[];
 }
 
 export interface ApiEvent {
@@ -103,6 +109,7 @@ export interface ApiEvent {
   updated_at?: string | null;
   going_count?: number;
   viewer_going?: boolean;
+  related?: unknown;
 }
 
 export function mapEvent(row: ApiEvent): Event {
@@ -136,6 +143,7 @@ export function mapEvent(row: ApiEvent): Event {
     updatedAt: row.updated_at ?? null,
     goingCount: typeof row.going_count === 'number' ? row.going_count : 0,
     viewerGoing: row.viewer_going === true,
+    related: parseContentRelatedList(row.related),
   };
 }
 
