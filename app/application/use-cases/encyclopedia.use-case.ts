@@ -2,6 +2,7 @@ import {
   apiClient,
   type UnwrappedResult,
 } from "@/infrastructure/api/api-client";
+import { parseContentRelatedList } from "@/domain/content-related-link";
 import type {
   ArticleDetailResponse,
   EncyclopediaCategory,
@@ -47,6 +48,14 @@ export async function getEncyclopediaArticle(
     `/encyclopedia/articles/${encodeURIComponent(slug)}`,
     { signal },
   );
+  if (res.data) {
+    res.data = {
+      ...res.data,
+      related: parseContentRelatedList(
+        (res.data as ArticleDetailResponse & { related?: unknown }).related,
+      ),
+    };
+  }
   return res;
 }
 

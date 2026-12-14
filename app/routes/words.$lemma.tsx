@@ -59,6 +59,7 @@ import {
 } from '@/infrastructure/analytics/analytics';
 import { recordWordViewOnce } from '@/domain/word-view-beacon';
 import { sendWordView } from '@/domain/words';
+import { RelatedSection } from '@/presentation/components/related-section';
 
 export function meta({ loaderData, params }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
@@ -489,6 +490,8 @@ export default function WordDetailPage() {
             </Stack>
           );
         })()}
+
+        <RelatedSection items={word.related ?? []} fromKind="word" />
 
         {/* PRD relasi-lemma 8.3: kelompok makna. */}
         {(word.meaning_groups ?? []).length > 0 && (

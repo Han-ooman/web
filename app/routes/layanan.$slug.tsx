@@ -17,6 +17,7 @@ import {
   AnalyticsEvents,
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
+import { RelatedSection } from '@/presentation/components/related-section';
 
 export function meta({ params, loaderData }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
@@ -99,6 +100,8 @@ export default function LayananDetailPage() {
         {map ? (
           <Anchor href={map} target="_blank" rel="noreferrer">{t('layanan_map')}</Anchor>
         ) : null}
+        <RelatedSection items={item.related} fromKind="layanan" />
+
         <Anchor component={Link} to={lp(`/layanan/kontribusi?region=${item.regionId}&edit=${item.slug}`)}>
           {t('layanan_proposeEdit')}
         </Anchor>

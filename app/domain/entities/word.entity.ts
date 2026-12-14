@@ -1,4 +1,5 @@
 import type { UsageLabel } from '@/domain/usage-labels';
+import type { ContentRelatedLink } from '@/domain/content-related-link';
 
 export type WordType = 'word' | 'idiom' | 'peribahasa' | 'ungkapan';
 export type WordStatus = 'draft' | 'pending' | 'published' | 'rejected';
@@ -172,6 +173,8 @@ export interface WordDetail {
   audios: WordAudio[];
   images: WordImage[];
   related_words: RelatedWord[];
+  /** Tautan lintas fitur (`content_links`); terpisah dari relasi leksikal. */
+  related?: ContentRelatedLink[];
   appears_in?: RelatedWord[];
   /** PRD relasi-lemma: kelompok makna published; kosong/absen = tidak ada. */
   meaning_groups?: MeaningGroup[];

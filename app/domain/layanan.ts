@@ -1,5 +1,9 @@
 import { apiClient, AppError } from '@/infrastructure/api/api-client';
 import { authHeaders } from '@/infrastructure/auth/access-token';
+import {
+  parseContentRelatedList,
+  type ContentRelatedLink,
+} from './content-related-link';
 
 /** Slug dari master kategori layanan (API `/layanan-categories`). */
 export type LayananCategory = string;
@@ -44,6 +48,7 @@ export interface Layanan {
   regionSlug: string | null;
   note: string | null;
   updatedAt: string;
+  related: ContentRelatedLink[];
 }
 
 export interface LayananRegion {
@@ -75,6 +80,7 @@ interface LayananWire {
   region_slug: string | null;
   note: string | null;
   updated_at: string;
+  related?: unknown;
 }
 
 function mapLayanan(row: LayananWire): Layanan {
@@ -98,6 +104,7 @@ function mapLayanan(row: LayananWire): Layanan {
     regionSlug: row.region_slug,
     note: row.note,
     updatedAt: row.updated_at,
+    related: parseContentRelatedList(row.related),
   };
 }
 

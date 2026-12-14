@@ -29,7 +29,6 @@ import {
   fetchPlaceImages,
   placeCategoryLabel,
   placeCover,
-  placeLabel,
   placeTypeLabels as PLACE_TYPE_LABELS,
   sendPlaceView,
   type Place,
@@ -52,6 +51,7 @@ import { OpenInAppBar } from '@/presentation/components/open-in-app-bar';
 import { safeExternalUrl } from '@/presentation/utils/safe-external-url';
 import { displayImageUrl } from '@/presentation/utils/display-image-url';
 import { EventMiniList } from '@/presentation/events/event-card';
+import { RelatedSection } from '@/presentation/components/related-section';
 
 /**
  * Fallback web untuk link share tempat (`/wisata/:slug`) bila aplikasi belum
@@ -413,47 +413,10 @@ export default function PlaceSharePage() {
           </Button>
         </Group>
 
-        {place.related.some((r) => r.kind === 'place' && r.name) ? (
-          <>
-            <Text fw={700} mt={20}>
-              Didekat sini
-            </Text>
-            <SimpleGrid cols={{ base: 2, xs: 3, sm: 4 }} spacing="md" mt={8}>
-              {place.related
-                .filter((r) => r.kind === 'place' && r.name)
-                .map((r) => (
-                  <Anchor
-                    key={r.slug}
-                    component={Link}
-                    to={lp(`/wisata/${encodeURIComponent(r.slug)}`)}
-                    underline="never"
-                    c="inherit"
-                  >
-                    {r.coverUrl ? (
-                      <Image
-                        src={displayImageUrl(r.coverUrl, { width: 400 })}
-                        alt={r.name ?? ''}
-                        radius="md"
-                        style={{ aspectRatio: '16 / 10' }}
-                        fit="cover"
-                      />
-                    ) : (
-                      <Box bg="gray.2" style={{ aspectRatio: '16 / 10', borderRadius: 8 }} />
-                    )}
-                    <Text size="sm" fw={600} lineClamp={1} mt={8}>
-                      {r.name}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {placeLabel({
-                        category: r.category ?? 'wisata',
-                        type: (r.type as Place['type']) ?? null,
-                      })}
-                    </Text>
-                  </Anchor>
-                ))}
-            </SimpleGrid>
-          </>
-        ) : null}
+        <RelatedSection
+          items={place.contentRelated}
+          fromKind="place"
+        />
 
         {events.length > 0 ? (
           <Box mt={20}>

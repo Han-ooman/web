@@ -1,3 +1,9 @@
+import {
+  mergeContentRelatedLinks,
+  parseContentRelatedList,
+  type ContentRelatedLink,
+} from './content-related-link.ts';
+
 export interface PlaceImage {
   url: string;
   isMain: boolean;
@@ -51,6 +57,8 @@ export interface Place {
   hours?: string;
   contact?: string;
   related: PlaceRelated[];
+  /** Tautan lintas fitur dari `content_links` (+ kartu geo di `related` wire). */
+  contentRelated: ContentRelatedLink[];
   sources: PlaceSource[];
 }
 
@@ -80,10 +88,13 @@ export interface ApiPlace {
   contact?: string | null;
   image_count?: number;
   images?: ApiImage[];
+  content_related?: unknown;
   related?: Array<{
     kind: string;
-    slug: string;
+    id?: string;
+    slug?: string;
     name?: string | null;
+    title?: string | null;
     category?: string | null;
     type?: string | null;
     cover_url?: string | null;
@@ -124,14 +135,20 @@ export function mapPlace(row: ApiPlace): Place {
     imageCount: row.image_count ?? images.length,
     hours: row.hours ?? undefined,
     contact: row.contact ?? undefined,
-    related: (row.related ?? []).map((r) => ({
-      kind: r.kind,
-      slug: r.slug,
-      name: r.name ?? null,
-      category: r.category ?? null,
-      type: r.type ?? null,
-      coverUrl: r.cover_url ?? null,
-    })),
+    related: (row.related ?? [])
+      .filter((r) => r.kind === 'place' && r.slug)
+      .map((r) => ({
+        kind: r.kind,
+        slug: r.slug!,
+        name: r.name ?? r.title ?? null,
+        category: r.category ?? null,
+        type: r.type ?? null,
+        coverUrl: r.cover_url ?? null,
+      })),
+    contentRelated: mergeContentRelatedLinks(
+      parseContentRelatedList(row.related),
+      parseContentRelatedList(row.content_related),
+    ),
     sources: (row.sources ?? []).map((s) => ({
       name: s.name,
       address: s.address,

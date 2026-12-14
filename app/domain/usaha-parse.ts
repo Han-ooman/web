@@ -3,6 +3,11 @@
  * Murni tanpa import alias supaya bisa diuji `node --test`.
  */
 
+import {
+  parseContentRelatedList,
+  type ContentRelatedLink,
+} from './content-related-link.ts';
+
 export type UsahaKind = 'product' | 'service' | 'both';
 
 export type UsahaOperationalStatus =
@@ -56,6 +61,7 @@ export interface Usaha {
   items: UsahaItem[];
   createdAt: string;
   updatedAt: string | null;
+  related: ContentRelatedLink[];
 }
 
 export interface ApiUsahaItem {
@@ -89,6 +95,7 @@ export interface ApiUsaha {
   cover_url?: string | null;
   operational_status?: string | null;
   items?: ApiUsahaItem[];
+  related?: unknown;
   created_at: string;
   updated_at?: string | null;
 }
@@ -147,6 +154,7 @@ export function mapUsaha(row: ApiUsaha): Usaha {
     coverUrl: text(row.cover_url),
     operationalStatus: operational,
     items: Array.isArray(row.items) ? row.items.map(mapItem) : [],
+    related: parseContentRelatedList(row.related),
     createdAt: row.created_at,
     updatedAt: text(row.updated_at),
   };
