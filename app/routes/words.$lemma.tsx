@@ -386,19 +386,18 @@ export default function WordDetailPage() {
                     {meaning.definition}
                   </Text>
 
-                  {/* Indonesian Translations */}
+                  {/* Indonesian Translations - teks utuh (bukan Badge/chip)
+                      supaya string panjang / impor CSV tidak terpotong ellipsis. */}
                   {meaning.translations.length > 0 && (
                     <Stack gap={4} pl={30}>
                       <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
                         {t('word_translationsLabel')}
                       </Text>
-                      <Group gap="xs">
-                        {meaning.translations.map((t, idx) => (
-                          <Badge key={idx} size="sm" variant="light">
-                            {t.translation_text}
-                          </Badge>
-                        ))}
-                      </Group>
+                      <Text size="md" lh="md" style={{ overflowWrap: 'anywhere' }}>
+                        {meaning.translations
+                          .map((tr) => tr.translation_text)
+                          .join('; ')}
+                      </Text>
                     </Stack>
                   )}
 
