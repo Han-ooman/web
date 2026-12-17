@@ -103,13 +103,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       fetchEventBySlug(slug, request.signal),
       fetchEventImages(slug, 0, request.signal),
     ]);
+    // Soft-200 + noindex → bucket GSC "Excluded by noindex". Pakai 404
+    // seperti kuliner/ensiklopedia/kata.
+    if (!event) {
+      throw new Response('Acara tidak ditemukan', { status: 404 });
+    }
     return {
       slug,
       event,
       images: imagePage?.items ?? [],
       imagesTotal: imagePage?.total ?? 0,
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof Response) throw error;
     throw new Response('Gagal memuat data acara', { status: 503 });
   }
 }

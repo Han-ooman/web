@@ -1,98 +1,90 @@
 # Graph Report - web  (2026-12-18)
 
 ## Corpus Check
-- 212 files · ~284,475 words
+- 213 files · ~284,869 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: (none) 12, .sqlite 8, .sqlite-shm 7)
 
 ## Summary
-- 1263 nodes · 4079 edges · 66 communities (59 shown, 7 thin omitted)
+- 1267 nodes · 4098 edges · 58 communities (53 shown, 5 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6722e71e`
+- Built from commit: `fd167e1d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- useLocalePath
-- displayImageUrl
+- locale-layout.tsx
+- usaha.$slug.tsx
 - worker.ts
 - kontribusi.tsx
 - og.words[.]png.ts
 - ColdHostGate
 - api-publik.tsx
-- usaha.$slug.tsx
+- usaha-parse.ts
 - localePath
 - events.ts
-- locales.ts
+- acara.tsx
 - seo.ts
 - api-client.ts
-- wisata.usulan.tsx
-- usaha.tsx
-- layanan.ts
+- useLocalePath
+- locales.ts
+- @mantine/core
 - eksplorasi.tsx
 - package.json
-- bejelujor-public.ts
+- bejelujur.public.$slug.tsx
 - compilerOptions
-- event-contributions.ts
+- displayImageUrl
 - devDependencies
-- trackEvent
-- rss[.]xml.ts
+- analytics.ts
+- hapus-akun.tsx
 - dependencies
-- sitemap[.]xml.ts
-- cuisines.ts
-- assert-live-behavior.sh
-- sitemap-items.ts
-- contribute-form.tsx
-- react-router
+- search.tsx
 - generate-sitemap.ts
+- assert-live-behavior.sh
+- api.entity.ts
+- event-contribute-form.tsx
+- DEFAULT_LOCALE
+- ruang-diskusi.$id.tsx
 - scripts
 - SambasKu Web
-- layanan.kontribusi.tsx
+- contribute-form.tsx
 - sitemap-http.ts
 - word.entity.ts
-- sitemap.ts
-- getFixedT
-- getRateLimitDeviceId
-- layanan.$slug.tsx
+- usaha-contribute-form.tsx
+- layanan-seo.ts
 - entry.server.tsx
 - apiClient
 - sw.js
-- user.use-case.ts
 - faq-content.ts
-- root.tsx
 - upload-sitemap.sh
 - wisata.$slug.tsx
 - ensure-sitemap-bucket.sh
 - encyclopedia.use-case.ts
-- ref_node_assert
-- words.$lemma.tsx
+- trackEvent
 - failover.ts
 - word.use-case.ts
 - usage-labels.ts
-- @react-router/dev
 - discussion.use-case.ts
 - privacy-policy.tsx
-- word-view-beacon.test.ts
 - syarat-ketentuan.tsx
-- failover-policy.test.ts
 - overrides
 - markdown-html.ts
-- api-publik-scalar.tsx
+- react
 
 ## God Nodes (most connected - your core abstractions)
-1. `localePath()` - 122 edges
-2. `isAppLocale()` - 109 edges
+1. `localePath()` - 124 edges
+2. `isAppLocale()` - 111 edges
 3. `useLocalePath()` - 91 edges
 4. `buildMetaTags()` - 90 edges
 5. `getFixedT()` - 76 edges
 6. `trackEvent()` - 74 edges
 7. `@mantine/core` - 72 edges
 8. `apiClient()` - 61 edges
-9. `react-router` - 58 edges
-10. `DEFAULT_LOCALE` - 54 edges
+9. `react-router` - 59 edges
+10. `DEFAULT_LOCALE` - 55 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Aset media` --references--> `displayImageUrl()`  [INFERRED]
@@ -109,131 +101,131 @@
 ## Import Cycles
 - None detected.
 
-## Communities (66 total, 7 thin omitted)
+## Communities (58 total, 5 thin omitted)
 
-### Community 0 - "useLocalePath"
-Cohesion: 0.05
-Nodes (66): getClientI18n(), createI18nInstance(), stripLocalePrefix(), swapLocalePath(), localeCookieHeader(), localeCookieValue(), I18N_DEFAULT_NS, i18nResources (+58 more)
+### Community 0 - "locale-layout.tsx"
+Cohesion: 0.08
+Nodes (31): getClientI18n(), createI18nInstance(), APP_LOCALES, LOCALE_COOKIE, fromAcceptLanguage(), localeCookieHeader(), localeCookieValue(), parseCookie() (+23 more)
 
-### Community 1 - "displayImageUrl"
-Cohesion: 0.06
-Nodes (66): getDiscussionDetail(), sendArticleView(), formatDateId(), formatDateTimeId(), MONTH_NAMES_ID, sendCuisineView(), WordImage, WordImageAttribution (+58 more)
+### Community 1 - "usaha.$slug.tsx"
+Cohesion: 0.13
+Nodes (29): formatDateTimeId(), sendCuisineView(), fetchEventBySlug(), fetchEventImages(), recordSlugViewOnce(), SLUG_VIEW_PREFIX, slugViewKey(), SlugViewStorage (+21 more)
 
 ### Community 2 - "worker.ts"
-Cohesion: 0.09
-Nodes (45): cacheKeyRequest(), cacheKeyUrl(), cacheTtlSeconds(), canonicalCachePath(), freshSeconds(), isCacheableRequest(), isOgImagePath(), isSitemapPath() (+37 more)
+Cohesion: 0.07
+Nodes (48): cacheKeyRequest(), cacheKeyUrl(), cacheTtlSeconds(), canonicalCachePath(), freshSeconds(), isCacheableRequest(), isOgImagePath(), isSitemapPath() (+40 more)
 
 ### Community 3 - "kontribusi.tsx"
-Cohesion: 0.11
-Nodes (28): DialectRef, LanguageRef, listDialects(), listLanguages(), listWordClasses(), pickDefaultDialectId(), pickIndonesianLanguage(), pickSambasLanguage() (+20 more)
+Cohesion: 0.12
+Nodes (27): DialectRef, LanguageRef, listDialects(), listLanguages(), listWordClasses(), pickDefaultDialectId(), pickIndonesianLanguage(), pickSambasLanguage() (+19 more)
 
 ### Community 4 - "og.words[.]png.ts"
 Cohesion: 0.14
-Nodes (20): LOGO_DATA_URL, clampLemma(), clampText(), isValidLemma(), OG_FALLBACK_PNG, ogPngResponse(), lemmaAltFromLocalizedPath(), LOGO_OG_SIZE (+12 more)
+Nodes (19): LOGO_DATA_URL, clampLemma(), clampText(), isValidLemma(), OG_FALLBACK_PNG, ogPngResponse(), LOGO_OG_SIZE, OG_CARD_HEIGHT (+11 more)
 
 ### Community 5 - "ColdHostGate"
-Cohesion: 0.17
-Nodes (7): abortError(), AbortLike, COLD_HOST_MAX_IN_FLIGHT, ColdHostGate, Waiter, acquireApiSlot(), acquireColdSlot()
+Cohesion: 0.12
+Nodes (12): abortError(), AbortLike, COLD_HOST_MAX_IN_FLIGHT, ColdHostGate, Waiter, acquireApiSlot(), acquireColdSlot(), decideFailoverStep() (+4 more)
 
 ### Community 6 - "api-publik.tsx"
 Cohesion: 0.16
 Nodes (13): API_PUBLIK_ATTRIBUTION, API_PUBLIK_BASE, API_PUBLIK_DOCS_URL, API_PUBLIK_INTRO, API_PUBLIK_OPENAPI_PUBLIC_URL, API_PUBLIK_OPENAPI_URL, API_PUBLIK_OUT_OF_SCOPE, CodeHighlightProvider() (+5 more)
 
-### Community 7 - "usaha.$slug.tsx"
-Cohesion: 0.08
-Nodes (40): recordSlugViewOnce(), SLUG_VIEW_PREFIX, slugViewKey(), SlugViewStorage, submitUsahaContribution(), SubmitUsahaContributionInput, fetchUsahaBySlug(), fetchUsahaCategories() (+32 more)
+### Community 7 - "usaha-parse.ts"
+Cohesion: 0.12
+Nodes (26): fetchUsahaBySlug(), ApiUsaha, ApiUsahaItem, KIND_LABELS, KINDS, mapItem(), mapUsaha(), OPERATIONAL (+18 more)
 
 ### Community 8 - "localePath"
-Cohesion: 0.11
-Nodes (37): isAppLocale(), localePath(), buildMetaTags(), meta(), meta(), meta(), meta(), meta() (+29 more)
+Cohesion: 0.12
+Nodes (35): isAppLocale(), localePath(), lemmaAltFromLocalizedPath(), buildMetaTags(), ErrorBoundary(), meta(), meta(), meta() (+27 more)
 
 ### Community 9 - "events.ts"
-Cohesion: 0.14
-Nodes (20): LABELS, ROW, EventGoingState, EventImage, EventImagePage, EventListFilters, ApiEvent, Event (+12 more)
+Cohesion: 0.05
+Nodes (49): compressImageForUpload(), PHOTO_UPLOAD_MAX_HEIGHT, PHOTO_UPLOAD_MAX_WIDTH, PHOTO_UPLOAD_QUALITY, LABELS, ROW, EventContribution, EventContributionPayload (+41 more)
 
-### Community 10 - "locales.ts"
-Cohesion: 0.11
-Nodes (24): APP_LOCALES, AppLocale, AppLocaleConfig, byCode, getLocaleConfig(), LOCALE_COOKIE, fromAcceptLanguage(), parseCookie() (+16 more)
+### Community 10 - "acara.tsx"
+Cohesion: 0.20
+Nodes (14): getLocaleConfig(), buildEventJsonLd(), buildEventListJsonLd(), buildEventSeoCopy(), eventOgLocale(), EventSeoLabels, interpolate(), eventSeoLabels() (+6 more)
 
 ### Community 11 - "seo.ts"
-Cohesion: 0.19
-Nodes (19): barePathFromLocalized(), buildApiPublikJsonLd(), buildDiscussionFaqJsonLd(), buildEncyclopediaArticleJsonLd(), buildEncyclopediaListJsonLd(), buildHomeJsonLd(), buildHreflangLinks(), buildLetterJsonLd() (+11 more)
+Cohesion: 0.14
+Nodes (29): getFixedT(), barePathFromLocalized(), buildApiPublikJsonLd(), buildDiscussionFaqJsonLd(), buildEncyclopediaArticleJsonLd(), buildEncyclopediaListJsonLd(), buildFaqJsonLd(), buildHomeJsonLd() (+21 more)
 
 ### Community 12 - "api-client.ts"
+Cohesion: 0.15
+Nodes (13): BejelujorPublicPerson, BejelujorPublicSnapshot, AppError, attempt(), bindSignals(), ErrorPayload, InfraFailure, NotFoundError (+5 more)
+
+### Community 13 - "useLocalePath"
+Cohesion: 0.14
+Nodes (18): useLocale(), useLocalePath(), HOME_NAV_HUBS, useLocaleSwitch(), LetterPad(), LETTERS, DirectionLabel(), SearchBar() (+10 more)
+
+### Community 14 - "locales.ts"
 Cohesion: 0.13
-Nodes (17): ApiErrorDetail, ApiErrorPayload, ApiResponse, ApiResponseError, ApiResponseSuccess, CursorMeta, CursorPage, AppError (+9 more)
+Nodes (19): getCatalog(), sharedInit, AppLocale, AppLocaleConfig, byCode, swapLocalePath(), LocaleLayoutData, SeoMetaProps (+11 more)
 
-### Community 13 - "wisata.usulan.tsx"
-Cohesion: 0.22
-Nodes (12): fetchMyEventContributions(), markEventGoing(), eventDateReached(), unmarkEventGoing(), authHeaders(), readAccessToken(), EventGoingSection(), goingLabel() (+4 more)
-
-### Community 14 - "usaha.tsx"
-Cohesion: 0.28
-Nodes (9): buildUsahaJsonLd(), buildUsahaListJsonLd(), buildUsahaSeoCopy(), interpolate(), usahaSeoLabels(), resolveLocale(), truncateSeo(), UsahaSeoLabels (+1 more)
-
-### Community 15 - "layanan.ts"
-Cohesion: 0.12
-Nodes (18): ContentRelatedLink, parseContentRelatedLink(), parseContentRelatedList(), fetchLayananBySlug(), Layanan, LayananCategory, LayananCategoryOption, LayananCategoryWire (+10 more)
+### Community 15 - "@mantine/core"
+Cohesion: 0.13
+Nodes (18): WordImageAttribution, sendLayananView(), APP_STORE_URL, PLAY_STORE_URL, capitalize(), ExtLink(), ImageCredit(), PROVIDER_HOME (+10 more)
 
 ### Community 17 - "package.json"
 Cohesion: 0.09
 Nodes (23): description, engines, node, name, private, type, version, @cloudflare/workers-types (+15 more)
 
-### Community 18 - "bejelujor-public.ts"
-Cohesion: 0.40
-Nodes (4): BejelujorPublicPerson, BejelujorPublicSnapshot, fetchBejelujorPublic(), loader()
+### Community 18 - "bejelujur.public.$slug.tsx"
+Cohesion: 0.47
+Nodes (4): fetchBejelujorPublic(), personLabel(), BejelujurPublicPage(), loader()
 
 ### Community 19 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, allowJs, esModuleInterop, forceConsistentCasingInFileNames, isolatedModules, jsx, lib (+12 more)
 
-### Community 20 - "event-contributions.ts"
-Cohesion: 0.24
-Nodes (9): compressImageForUpload(), PHOTO_UPLOAD_MAX_HEIGHT, PHOTO_UPLOAD_MAX_WIDTH, PHOTO_UPLOAD_QUALITY, EventContribution, EventContributionPayload, EventContributionStatus, SubmitEventContributionInput (+1 more)
+### Community 20 - "displayImageUrl"
+Cohesion: 0.15
+Nodes (20): WordImage, hasViolenceWarning(), IMAGE_CONTENT_WARNING_KEKERASAN, ImageContentWarning, isKnownPendingPlaceholderUrl(), isPendingImage(), PENDING_PLACEHOLDER_HOSTS, RevealViolenceConfirmFooter() (+12 more)
 
 ### Community 21 - "devDependencies"
 Cohesion: 0.11
 Nodes (19): devDependencies, cf, @cloudflare/vite-plugin, @cloudflare/workers-types, eslint, @eslint/js, eslint-plugin-react, eslint-plugin-react-hooks (+11 more)
 
-### Community 22 - "trackEvent"
-Cohesion: 0.11
-Nodes (32): personLabel(), submitLayanan(), AnalyticsEventName, AnalyticsParams, ensureGtagLoaded(), isGaDebugMode(), isGaEnabled(), measurementId() (+24 more)
+### Community 22 - "analytics.ts"
+Cohesion: 0.10
+Nodes (27): AnalyticsEventName, AnalyticsParams, ensureGtagLoaded(), isGaDebugMode(), isGaEnabled(), measurementId(), scheduleGtagScript(), trackPageView() (+19 more)
 
-### Community 23 - "rss[.]xml.ts"
-Cohesion: 0.27
-Nodes (9): LatestWord, listLatestWords(), buildRssXml(), RssChannel, RssItem, toRfc822(), loader(), loadLatestWords() (+1 more)
+### Community 23 - "hapus-akun.tsx"
+Cohesion: 0.23
+Nodes (14): confirmAccountDeletion(), requestAccountDeletion(), resetPassword(), ResetPasswordInput, formError(), HapusAkunPage(), onConfirm(), onRequest() (+6 more)
 
 ### Community 24 - "dependencies"
 Cohesion: 0.11
 Nodes (18): dependencies, highlight.js, i18next, isbot, lucide-react, @mantine/code-highlight, @mantine/core, @mantine/hooks (+10 more)
 
-### Community 25 - "sitemap[.]xml.ts"
+### Community 25 - "search.tsx"
 Cohesion: 0.24
-Nodes (11): listEncyclopediaArticles(), listEncyclopediaCategories(), collectVerifiedWords(), EncyclopediaArticleListItem, fetchEncyclopediaArticles(), fetchEvents(), fetchLayanan(), fetchUsahas() (+3 more)
+Nodes (11): stripLocalePrefix(), listCategories(), searchWords(), glossLines(), WordCardSkeleton(), WordListSkeleton(), WordCard(), loader() (+3 more)
 
-### Community 26 - "cuisines.ts"
-Cohesion: 0.21
-Nodes (16): fetchCuisineBySlug(), fetchCuisines(), fetchCuisinesFromCdn(), Cuisine, cuisineCover(), CuisineImage, CuisineSource, parseApiCuisine() (+8 more)
+### Community 26 - "generate-sitemap.ts"
+Cohesion: 0.05
+Nodes (65): seoLocales(), listEncyclopediaArticles(), listEncyclopediaCategories(), buildRssXml(), RssChannel, RssItem, toRfc822(), buildUrlsetXml() (+57 more)
 
 ### Community 27 - "assert-live-behavior.sh"
 Cohesion: 0.34
 Nodes (12): assert_cache_fill(), assert_cache_fill_or_warm(), assert_shared_cache(), assert_xcache(), check_sitemap(), check_word_page(), fail(), get_headers() (+4 more)
 
-### Community 28 - "sitemap-items.ts"
-Cohesion: 0.26
-Nodes (11): buildSitemapItems(), lastmodOf(), letterOf(), SITEMAP_OBJECT_KEY, SitemapSlugRef, SitemapSourceWord, SitemapWord, SitemapWordPage (+3 more)
+### Community 28 - "api.entity.ts"
+Cohesion: 0.18
+Nodes (9): ApiErrorDetail, ApiErrorPayload, ApiResponse, ApiResponseError, ApiResponseSuccess, CursorMeta, CursorPage, CategoryOption (+1 more)
 
-### Community 29 - "contribute-form.tsx"
-Cohesion: 0.08
-Nodes (42): confirmAccountDeletion(), requestAccountDeletion(), resetPassword(), ResetPasswordInput, formError(), submitEventContribution(), uploadEventPoster(), fetchEventCategories() (+34 more)
+### Community 29 - "event-contribute-form.tsx"
+Cohesion: 0.18
+Nodes (17): submitEventContribution(), uploadEventPoster(), fetchEventCategories(), EventContributeForm(), combineLocal(), submit(), SOURCE_TYPES, CENTER (+9 more)
 
-### Community 30 - "react-router"
+### Community 30 - "DEFAULT_LOCALE"
 Cohesion: 0.11
-Nodes (10): DEFAULT_LOCALE, AnalyticsEvents, apiBaseUrlFallbacks, env, STATUS_COLOR, STATUS_KEY, MassRow, loader() (+2 more)
+Nodes (13): DEFAULT_LOCALE, listLatestWords(), buildCuisineJsonLd(), buildCuisineListJsonLd(), buildCuisineListSeo(), isLocale(), resolve(), apiBaseUrlFallbacks (+5 more)
 
-### Community 31 - "generate-sitemap.ts"
-Cohesion: 0.25
-Nodes (12): ApiPlace, apiListUrl(), CuisinesApiPayload, fetchCuisineSlugs(), fetchPlaceSlugs(), fetchSlugPages(), fetchWordPage(), main() (+4 more)
+### Community 31 - "ruang-diskusi.$id.tsx"
+Cohesion: 0.29
+Nodes (8): formatDateId(), MONTH_NAMES_ID, nonEmpty(), WordOfTheDayCard(), wotdCoverSrc(), replyBodyLabel(), RuangDiskusiDetailPage(), sortReplies()
 
 ### Community 32 - "scripts"
 Cohesion: 0.17
@@ -243,97 +235,73 @@ Nodes (12): scripts, build, build:staging, deploy, deploy:prebuilt, dev, format,
 Cohesion: 0.20
 Nodes (9): Aset media, Deploy, Dikerjakan dengan AI, Lingkungan, SambasKu Web, Scripts, Stack, Struktur singkat (+1 more)
 
-### Community 34 - "layanan.kontribusi.tsx"
-Cohesion: 0.36
-Nodes (5): fetchKecamatan(), fetchLayananCategories(), loader(), PhoneDraft, loader()
+### Community 34 - "contribute-form.tsx"
+Cohesion: 0.23
+Nodes (11): ACCEPT, ContributeForm(), submit(), errorText(), PhotoDropzone(), slugify(), TYPES, uploadPlaceImage() (+3 more)
 
 ### Community 35 - "sitemap-http.ts"
 Cohesion: 0.30
 Nodes (9): DEFAULT_RETRY_DELAYS_MS, fetchSitemapJson(), FetchSitemapJsonOptions, isInfraStatus(), isRetryableStatus(), parseErrorBody(), retryDelayMs(), retryDelaysMs() (+1 more)
 
 ### Community 36 - "word.entity.ts"
-Cohesion: 0.14
-Nodes (14): MeaningGroup, MeaningGroupMember, RelatedWord, WordAudio, WordClass, WordExample, WordMeaning, WordPronunciation (+6 more)
+Cohesion: 0.11
+Nodes (18): formatWordType(), MeaningGroup, MeaningGroupMember, RelatedWord, WordAudio, WordClass, WordExample, WordMeaning (+10 more)
 
-### Community 37 - "sitemap.ts"
-Cohesion: 0.53
-Nodes (7): seoLocales(), buildUrlsetXml(), imageEntriesXml(), priorityForLocale(), SitemapImage, xhtmlAlternates(), xmlEscape()
+### Community 37 - "usaha-contribute-form.tsx"
+Cohesion: 0.33
+Nodes (8): submitUsahaContribution(), SubmitUsahaContributionInput, fetchUsahaCategories(), UsahaKind, KINDS, UsahaContributeForm(), submit(), UsahaKontribusiPage()
 
-### Community 38 - "getFixedT"
-Cohesion: 0.22
-Nodes (13): getCatalog(), getFixedT(), sharedInit, buildCuisineJsonLd(), buildCuisineListJsonLd(), buildCuisineListSeo(), isLocale(), resolve() (+5 more)
-
-### Community 40 - "layanan.$slug.tsx"
-Cohesion: 0.42
-Nodes (6): buildLayananDescription(), buildLayananJsonLd(), LayananSeoLabels, resolveLocale(), truncateSeo(), meta()
+### Community 40 - "layanan-seo.ts"
+Cohesion: 0.36
+Nodes (8): buildLayananDescription(), buildLayananJsonLd(), LayananSeoInput, LayananSeoLabels, resolveLocale(), ITEM, truncateSeo(), meta()
 
 ### Community 41 - "entry.server.tsx"
 Cohesion: 0.33
 Nodes (4): streamTimeout, RFC-9110, isbot, react-dom
 
 ### Community 42 - "apiClient"
-Cohesion: 0.16
-Nodes (12): listCategories(), listArticleComments(), listEncyclopediaTags(), listMyEncyclopediaContributions(), CategoryOption, apiClient(), resolveUrl(), isColdTier() (+4 more)
+Cohesion: 0.18
+Nodes (10): listArticleComments(), listEncyclopediaTags(), listMyEncyclopediaContributions(), PublicProfile, sendWordView(), apiClient(), resolveUrl(), isReplayableMethod() (+2 more)
 
 ### Community 43 - "sw.js"
 Cohesion: 0.60
 Nodes (3): cachePut(), handleAsset(), handleNavigation()
 
-### Community 44 - "user.use-case.ts"
-Cohesion: 0.50
-Nodes (3): getPublicProfile(), PublicProfile, loader()
-
-### Community 46 - "root.tsx"
-Cohesion: 0.25
-Nodes (5): App(), ErrorBoundary(), Layout(), subscribeNoop(), theme
-
 ### Community 49 - "wisata.$slug.tsx"
-Cohesion: 0.09
-Nodes (36): mergeContentRelatedLinks(), placeViewKey(), PlaceViewStorage, recordPlaceViewOnce(), fetchPlaceBySlug(), fetchPlaceImages(), fetchPlaces(), ApiImage (+28 more)
+Cohesion: 0.05
+Nodes (60): ContentRelatedLink, mergeContentRelatedLinks(), parseContentRelatedLink(), parseContentRelatedList(), WordDetail, fetchKecamatan(), fetchLayananBySlug(), fetchLayananCategories() (+52 more)
 
 ### Community 51 - "encyclopedia.use-case.ts"
-Cohesion: 0.14
-Nodes (19): getEncyclopediaArticle(), ListEncyclopediaArticlesParams, submitEncyclopediaContribution(), ArticleDetailResponse, EncyclopediaArticle, EncyclopediaArticleAuthor, EncyclopediaArticleListItem, EncyclopediaCategory (+11 more)
+Cohesion: 0.15
+Nodes (18): getEncyclopediaArticle(), ListEncyclopediaArticlesParams, submitEncyclopediaContribution(), ArticleDetailResponse, EncyclopediaArticle, EncyclopediaArticleAuthor, EncyclopediaArticleListItem, EncyclopediaCategory (+10 more)
 
-### Community 53 - "words.$lemma.tsx"
-Cohesion: 0.16
-Nodes (15): formatWordClass(), formatWordType(), WordType, groupRelations(), sendWordView(), VerifierMark(), WordAudioPlayer(), WordOgCard() (+7 more)
+### Community 53 - "trackEvent"
+Cohesion: 0.13
+Nodes (19): getPublicProfile(), formatWordClass(), groupRelations(), trackEvent(), VerifierMark(), WordAudioPlayer(), WordOgCard(), blankMassRows() (+11 more)
 
 ### Community 54 - "failover.ts"
-Cohesion: 0.20
-Nodes (11): activeTier(), advanceTier(), apiGate, ApiTier, cancelProbe(), coldGate, effectiveIndex(), hasFallbacks() (+3 more)
+Cohesion: 0.18
+Nodes (12): activeTier(), advanceTier(), apiGate, ApiTier, cancelProbe(), coldGate, effectiveIndex(), hasFallbacks() (+4 more)
 
 ### Community 55 - "word.use-case.ts"
-Cohesion: 0.18
-Nodes (15): getWordByLemma(), getWordDetail(), getWordOfDay(), getWotdCoverUrl(), listWordsAtoZ(), ListWordsParams, SearchWordsParams, withParsedRelated() (+7 more)
+Cohesion: 0.16
+Nodes (17): getWordByLemma(), getWordDetail(), getWordOfDay(), getWotdCoverUrl(), KbbiSuggestion, LatestWord, listWordsAtoZ(), ListWordsParams (+9 more)
 
 ### Community 56 - "usage-labels.ts"
 Cohesion: 0.21
-Nodes (12): WordDetail, BROWSE_EXCLUDED_USAGE_LABELS, label(), PROMINENT_USAGE_LABELS, REGISTER_LABELS, USAGE_LABEL_LABELS, USAGE_LABELS, UsageLabel (+4 more)
-
-### Community 57 - "@react-router/dev"
-Cohesion: 0.27
-Nodes (3): workerBase, cf, @react-router/dev
+Nodes (12): WordSummary, BROWSE_EXCLUDED_USAGE_LABELS, label(), PROMINENT_USAGE_LABELS, REGISTER_LABELS, USAGE_LABEL_LABELS, USAGE_LABELS, UsageLabel (+4 more)
 
 ### Community 58 - "discussion.use-case.ts"
-Cohesion: 0.27
-Nodes (8): ListDiscussionsParams, listPublishedDiscussions(), DiscussionPublicDetail, DiscussionPublicImage, DiscussionPublicItem, DiscussionReply, DiscussionReplyStatus, loader()
+Cohesion: 0.21
+Nodes (10): getDiscussionDetail(), ListDiscussionsParams, listPublishedDiscussions(), DiscussionPublicDetail, DiscussionPublicImage, DiscussionPublicItem, DiscussionReply, DiscussionReplyStatus (+2 more)
 
 ### Community 59 - "privacy-policy.tsx"
 Cohesion: 0.40
 Nodes (3): LegalDoc, MarkdownBlocks(), PrivacyPolicyPage()
 
-### Community 60 - "word-view-beacon.test.ts"
-Cohesion: 0.48
-Nodes (3): recordWordViewOnce(), wordViewKey(), WordViewStorage
-
 ### Community 61 - "syarat-ketentuan.tsx"
 Cohesion: 0.40
 Nodes (3): LegalDoc, MarkdownBlocks(), TermsPage()
-
-### Community 62 - "failover-policy.test.ts"
-Cohesion: 0.43
-Nodes (5): decideFailoverStep(), FailoverStep, FailoverStepInput, isAbortError(), sameHost()
 
 ### Community 63 - "overrides"
 Cohesion: 0.50
@@ -343,29 +311,29 @@ Nodes (4): fflate, satori, pnpm, overrides
 Cohesion: 0.40
 Nodes (4): markdownToSafeHtml(), SANITIZE, marked, sanitize-html
 
-### Community 65 - "api-publik-scalar.tsx"
-Cohesion: 0.50
-Nodes (3): ApiPublikScalar(), ScalarComponent, @scalar/api-reference-react
+### Community 65 - "react"
+Cohesion: 0.23
+Nodes (7): sendArticleView(), AnalyticsEvents, ApiPublikScalar(), ScalarComponent, EncyclopediaDetailPage(), react, @scalar/api-reference-react
 
 ## Knowledge Gaps
 - **261 isolated node(s):** `sharedInit`, `AppLocaleConfig`, `byCode`, `ResetPasswordInput`, `ListDiscussionsParams` (+256 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 365 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 366 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `localePath()` connect `localePath` to `useLocalePath`, `displayImageUrl`, `kontribusi.tsx`, `api-publik.tsx`, `usaha.$slug.tsx`, `locales.ts`, `seo.ts`, `wisata.usulan.tsx`, `usaha.tsx`, `eksplorasi.tsx`, `rss[.]xml.ts`, `contribute-form.tsx`, `react-router`, `layanan.kontribusi.tsx`, `sitemap.ts`, `getFixedT`, `layanan.$slug.tsx`, `root.tsx`, `wisata.$slug.tsx`, `words.$lemma.tsx`, `word.use-case.ts`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
-- **Why does `@mantine/core` connect `useLocalePath` to `displayImageUrl`, `kontribusi.tsx`, `api-publik.tsx`, `usaha.$slug.tsx`, `localePath`, `locales.ts`, `wisata.usulan.tsx`, `usaha.tsx`, `eksplorasi.tsx`, `package.json`, `trackEvent`, `contribute-form.tsx`, `react-router`, `layanan.kontribusi.tsx`, `word.entity.ts`, `getFixedT`, `layanan.$slug.tsx`, `root.tsx`, `wisata.$slug.tsx`, `words.$lemma.tsx`, `word.use-case.ts`, `usage-labels.ts`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`, `api-publik-scalar.tsx`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
-- **Why does `react-router` connect `react-router` to `useLocalePath`, `displayImageUrl`, `worker.ts`, `kontribusi.tsx`, `api-publik.tsx`, `usaha.$slug.tsx`, `localePath`, `locales.ts`, `wisata.usulan.tsx`, `usaha.tsx`, `eksplorasi.tsx`, `package.json`, `trackEvent`, `contribute-form.tsx`, `layanan.kontribusi.tsx`, `getFixedT`, `layanan.$slug.tsx`, `entry.server.tsx`, `root.tsx`, `wisata.$slug.tsx`, `words.$lemma.tsx`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`?**
+- **Why does `localePath()` connect `localePath` to `locale-layout.tsx`, `usaha.$slug.tsx`, `kontribusi.tsx`, `api-publik.tsx`, `events.ts`, `acara.tsx`, `seo.ts`, `useLocalePath`, `locales.ts`, `@mantine/core`, `eksplorasi.tsx`, `bejelujur.public.$slug.tsx`, `analytics.ts`, `hapus-akun.tsx`, `search.tsx`, `generate-sitemap.ts`, `DEFAULT_LOCALE`, `ruang-diskusi.$id.tsx`, `layanan-seo.ts`, `wisata.$slug.tsx`, `trackEvent`, `word.use-case.ts`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`, `react`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **Why does `react-router` connect `useLocalePath` to `locale-layout.tsx`, `usaha.$slug.tsx`, `worker.ts`, `kontribusi.tsx`, `api-publik.tsx`, `usaha-parse.ts`, `localePath`, `events.ts`, `acara.tsx`, `seo.ts`, `locales.ts`, `@mantine/core`, `eksplorasi.tsx`, `package.json`, `displayImageUrl`, `analytics.ts`, `hapus-akun.tsx`, `search.tsx`, `DEFAULT_LOCALE`, `ruang-diskusi.$id.tsx`, `entry.server.tsx`, `wisata.$slug.tsx`, `trackEvent`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`, `react`?**
   _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `@mantine/core` connect `@mantine/core` to `locale-layout.tsx`, `usaha.$slug.tsx`, `kontribusi.tsx`, `api-publik.tsx`, `usaha-parse.ts`, `events.ts`, `acara.tsx`, `seo.ts`, `useLocalePath`, `locales.ts`, `eksplorasi.tsx`, `package.json`, `bejelujur.public.$slug.tsx`, `displayImageUrl`, `analytics.ts`, `hapus-akun.tsx`, `search.tsx`, `event-contribute-form.tsx`, `DEFAULT_LOCALE`, `ruang-diskusi.$id.tsx`, `contribute-form.tsx`, `word.entity.ts`, `usaha-contribute-form.tsx`, `wisata.$slug.tsx`, `trackEvent`, `word.use-case.ts`, `usage-labels.ts`, `privacy-policy.tsx`, `syarat-ketentuan.tsx`, `react`?**
+  _High betweenness centrality (0.062) - this node is a cross-community bridge._
 - **What connects `sharedInit`, `AppLocaleConfig`, `byCode` to the rest of the system?**
   _261 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `useLocalePath` be split into smaller, more focused modules?**
-  _Cohesion score 0.05464725643896976 - nodes in this community are weakly interconnected._
-- **Should `displayImageUrl` be split into smaller, more focused modules?**
-  _Cohesion score 0.06148088746324512 - nodes in this community are weakly interconnected._
+- **Should `locale-layout.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0782608695652174 - nodes in this community are weakly interconnected._
+- **Should `usaha.$slug.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.12560975609756098 - nodes in this community are weakly interconnected._
 - **Should `worker.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08754208754208755 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07431693989071038 - nodes in this community are weakly interconnected._

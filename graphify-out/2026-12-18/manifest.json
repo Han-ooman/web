@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/application/utils/og-card-logo.ts": {
-    "mtime": 1791568804.7073445,
-    "seen": 1793759906.6551738,
-    "ast_hash": "8f48b25b8b0ed36993c7de24785f35ac",
+    "mtime": 1797535162.4020083,
+    "seen": 1797535417.662538,
+    "ast_hash": "6fbb931584f5ca3073f65f7ccc0d4a03",
     "semantic_hash": ""
   },
   "app/application/utils/og-card-text.test.ts": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "app/domain/places-parse.ts": {
-    "mtime": 1797214650.493706,
-    "seen": 1797507428.7357051,
-    "ast_hash": "ef1fb50a4d1a546f74aa2fca38a09ee1",
+    "mtime": 1797535394.9233513,
+    "seen": 1797535417.66256,
+    "ast_hash": "e7b707f2fe9cb5609f01f726c8138c9f",
     "semantic_hash": ""
   },
   "app/domain/places.test.ts": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "app/domain/places.ts": {
-    "mtime": 1793759510.9022887,
-    "seen": 1793759906.655186,
-    "ast_hash": "3f0f79e1c09d9a2b44f98a519bf7ebdc",
+    "mtime": 1797535394.9498572,
+    "seen": 1797535417.662561,
+    "ast_hash": "7921cc1460141695e8ef90b190aff2e5",
     "semantic_hash": ""
   },
   "app/domain/usage-labels.ts": {
@@ -816,9 +816,9 @@
     "semantic_hash": ""
   },
   "app/routes/og.words[.]png.ts": {
-    "mtime": 1791568804.7097194,
-    "seen": 1793759906.6552162,
-    "ast_hash": "3e3bcdb48915453ddccc5729022cca19",
+    "mtime": 1797535164.6915207,
+    "seen": 1797535417.662614,
+    "ast_hash": "edc3310f4b9046fa2cf6ec178f5001c6",
     "semantic_hash": ""
   },
   "app/routes/privacy-policy.tsx": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "app/routes/wisata.$slug.tsx": {
-    "mtime": 1797214751.5534704,
-    "seen": 1797507428.7357671,
-    "ast_hash": "a19b7eeda8461d25d7686870f6d2c175",
+    "mtime": 1797535398.4525068,
+    "seen": 1797535417.662622,
+    "ast_hash": "fc000291861d6efe6aadace2d5fade6d",
     "semantic_hash": ""
   },
   "app/routes/wisata.kontribusi.tsx": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/routes/wisata.tsx": {
-    "mtime": 1794129045.5197268,
-    "seen": 1794847325.508806,
-    "ast_hash": "52bde30406f11cda123acac33bdc0208",
+    "mtime": 1797535396.8014648,
+    "seen": 1797535417.662623,
+    "ast_hash": "44d7c4f05d50ac059ce58d9cf9cbfd3d",
     "semantic_hash": ""
   },
   "app/routes/wisata.usulan.tsx": {
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "app/routes/og.home[.]png.ts": {
-    "mtime": 1794847171.7839506,
-    "seen": 1794847325.508779,
-    "ast_hash": "136193a454b0ec241141c4fa10f6a669",
+    "mtime": 1797535167.0694118,
+    "seen": 1797535417.662613,
+    "ast_hash": "821c3eb644e2b4be5a90b34f74c3f412",
     "semantic_hash": ""
   },
   "app/presentation/components/word/word-og-card.tsx": {
@@ -1455,6 +1455,12 @@
     "mtime": 1797507311.6116798,
     "seen": 1797507428.7357912,
     "ast_hash": "326b1844f52003275452fea9cf5b0ac5",
+    "semantic_hash": ""
+  },
+  "app/application/utils/og-fallback-png.ts": {
+    "mtime": 1797535171.533632,
+    "seen": 1797535417.66254,
+    "ast_hash": "070c32d92add08e73512d78fe2abd8a2",
     "semantic_hash": ""
   }
 }

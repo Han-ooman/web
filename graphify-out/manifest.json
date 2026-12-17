@@ -324,21 +324,21 @@
     "semantic_hash": ""
   },
   "app/domain/places-parse.ts": {
-    "mtime": 1797535394.9233513,
-    "seen": 1797535417.66256,
-    "ast_hash": "e7b707f2fe9cb5609f01f726c8138c9f",
+    "mtime": 1797536865.2130754,
+    "seen": 1797536885.524554,
+    "ast_hash": "0b95b739ac90428d57977234a9862fe9",
     "semantic_hash": ""
   },
   "app/domain/places.test.ts": {
-    "mtime": 1797214584.7982376,
-    "seen": 1797507428.7357051,
-    "ast_hash": "bf47e8789ffb642e335c1d3333021a56",
+    "mtime": 1797536870.7434132,
+    "seen": 1797536885.524554,
+    "ast_hash": "181b82050a5281b99808b9b54277b722",
     "semantic_hash": ""
   },
   "app/domain/places.ts": {
-    "mtime": 1797535394.9498572,
-    "seen": 1797535417.662561,
-    "ast_hash": "7921cc1460141695e8ef90b190aff2e5",
+    "mtime": 1797536867.4626222,
+    "seen": 1797536885.524555,
+    "ast_hash": "e85f2152c2426d11d2bf53d692a1ff7c",
     "semantic_hash": ""
   },
   "app/domain/usage-labels.ts": {
@@ -696,15 +696,15 @@
     "semantic_hash": ""
   },
   "app/routes.ts": {
-    "mtime": 1796567399.5158658,
-    "seen": 1797507428.735743,
-    "ast_hash": "5ddbe469041b8c675f3531f26e3132c9",
+    "mtime": 1797536023.6118097,
+    "seen": 1797536885.5245912,
+    "ast_hash": "36c748ffaa9e92389021498eb050a7a8",
     "semantic_hash": ""
   },
   "app/routes/acara.$slug.tsx": {
-    "mtime": 1797214629.9759817,
-    "seen": 1797507428.735744,
-    "ast_hash": "467a224e5f459cf560902674645e7eae",
+    "mtime": 1797535996.9036179,
+    "seen": 1797536885.5245922,
+    "ast_hash": "b33fce094d0f9e9b9b54dcd8142f2b1b",
     "semantic_hash": ""
   },
   "app/routes/acara.kontribusi.tsx": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "app/routes/usaha.$slug.tsx": {
-    "mtime": 1797214629.964442,
-    "seen": 1797507428.735764,
-    "ast_hash": "8e05f9c5773418499f5a8d2b3930d3c9",
+    "mtime": 1797535995.912247,
+    "seen": 1797536885.5246122,
+    "ast_hash": "fe840b2b09fd01991aac26098b1c53f9",
     "semantic_hash": ""
   },
   "app/routes/usaha.kontribusi.tsx": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "app/routes/wisata.$slug.tsx": {
-    "mtime": 1797535398.4525068,
-    "seen": 1797535417.662622,
-    "ast_hash": "fc000291861d6efe6aadace2d5fade6d",
+    "mtime": 1797536880.7664058,
+    "seen": 1797536885.5246148,
+    "ast_hash": "2b2d9114cfa6e97298077bb86c6e2c8b",
     "semantic_hash": ""
   },
   "app/routes/wisata.kontribusi.tsx": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "app/routes/words.$lemma.tsx": {
-    "mtime": 1797495277.4754603,
-    "seen": 1797507428.735769,
-    "ast_hash": "21219bb5c9b8f633406fae89ab44e007",
+    "mtime": 1797536694.8737364,
+    "seen": 1797536885.524617,
+    "ast_hash": "d3a354548c4e353ceb015f9d6e22b057",
     "semantic_hash": ""
   },
   "app/routes/words.tsx": {
@@ -1461,6 +1461,12 @@
     "mtime": 1797535171.533632,
     "seen": 1797535417.66254,
     "ast_hash": "070c32d92add08e73512d78fe2abd8a2",
+    "semantic_hash": ""
+  },
+  "app/routes/encyclopedia-redirect.tsx": {
+    "mtime": 1797536033.5485368,
+    "seen": 1797536885.524596,
+    "ast_hash": "a3ac230dcd5c19bca820b228cf2ead1e",
     "semantic_hash": ""
   }
 }

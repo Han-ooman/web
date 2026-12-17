@@ -103,7 +103,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   } catch {
     throw new Response('Gagal memuat data wisata', { status: 503 });
   }
-  if (!place) return { slug, place: null, events: [] };
+  // Soft-200 + noindex membuat GSC menghitung slug mati sebagai
+  // "Excluded by noindex". Samakan dengan kuliner/ensiklopedia/kata: 404.
+  if (!place) {
+    throw new Response('Tempat tidak ditemukan', { status: 404 });
+  }
 
   // Agenda terkait: acara yang menunjuk tempat ini. Query terpisah dari
   // detail tempat (bukan N+1 - satu request per relasi).
