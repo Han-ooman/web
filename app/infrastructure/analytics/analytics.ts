@@ -103,8 +103,37 @@ function withDebug(params?: AnalyticsParams): AnalyticsParams | undefined {
   return { ...params, debug_mode: true };
 }
 
+let gtagScriptScheduled = false;
+
+/** Stub dulu supaya page_view masuk dataLayer. File gtag.js menyusul setelah load + idle. */
+function scheduleGtagScript(id: string): void {
+  if (gtagScriptScheduled || document.getElementById(GA_SCRIPT_ID)) return;
+  gtagScriptScheduled = true;
+
+  const inject = () => {
+    if (document.getElementById(GA_SCRIPT_ID)) return;
+    const script = document.createElement("script");
+    script.id = GA_SCRIPT_ID;
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.appendChild(script);
+  };
+
+  const idle = () => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(inject, { timeout: 2000 });
+    } else {
+      window.setTimeout(inject, 200);
+    }
+  };
+
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+}
+
 /**
- * Pastikan stub dataLayer + gtag + script gtag.js ada (idempotent).
+ * Pastikan stub dataLayer + gtag ada (idempotent).
+ * Script gtag.js ditunda sampai halaman selesai dimuat, lalu idle.
  * Dipanggil dari GoogleAnalytics mount dan sebelum event bila perlu.
  */
 export function ensureGtagLoaded(): void {
@@ -117,18 +146,12 @@ export function ensureGtagLoaded(): void {
     window.gtag("js", new Date());
   }
 
-  if (!document.getElementById(GA_SCRIPT_ID)) {
-    const script = document.createElement("script");
-    script.id = GA_SCRIPT_ID;
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-    document.head.appendChild(script);
-  }
-
   window.gtag("config", id, {
     send_page_view: false,
     ...(isGaDebugMode() ? { debug_mode: true } : {}),
   });
+
+  scheduleGtagScript(id);
 }
 
 export function trackPageView(opts: {

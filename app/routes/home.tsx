@@ -148,15 +148,25 @@ export default function Home() {
               className="home-hero-mascot-wrap"
               style={{ flexShrink: 0 }}
             >
-              <Image
-                src="/mascot-sambasku.png"
-                alt={t("common_brand")}
-                h={320}
-                w="auto"
-                fit="contain"
-                decoding="async"
-                style={{ position: "relative", zIndex: 1 }}
-              />
+              {/* source media = md. Di bawah itu tidak ada URL, jadi file tidak diminta. */}
+              <picture>
+                <source
+                  media="(min-width: 62em)"
+                  srcSet="/mascot-sambasku.webp"
+                  type="image/webp"
+                />
+                <img
+                  alt={t("common_brand")}
+                  height={320}
+                  decoding="async"
+                  style={{
+                    position: "relative",
+                    zIndex: 1,
+                    height: 320,
+                    width: "auto",
+                  }}
+                />
+              </picture>
               <Box className="home-hero-mascot-shadow" aria-hidden />
             </Box>
           </Flex>

@@ -10,6 +10,16 @@ import {
   AnalyticsEvents,
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
+import { displayImageUrl } from '@/presentation/utils/display-image-url';
+
+/** Lebar banner WOTD (aspect 1032/176, 2x container ~600px). */
+const WOTD_COVER_WIDTH = 1200;
+
+/** Fallback jsDelivr sudah WebP kecil. Jangan bungkus wsrv (tambah satu hop). */
+function wotdCoverSrc(url: string): string {
+  if (url === WOTD_COVER_FALLBACK) return url;
+  return displayImageUrl(url, { width: WOTD_COVER_WIDTH }) ?? url;
+}
 
 function nonEmpty(value: string | null | undefined): string {
   const trimmed = value?.trim();
@@ -27,7 +37,9 @@ export function WordOfTheDayCard({
   const word = wordOfDay.word;
   const lp = useLocalePath();
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
-  const src = brokenUrl === coverUrl ? WOTD_COVER_FALLBACK : coverUrl;
+  const src = wotdCoverSrc(
+    brokenUrl === coverUrl ? WOTD_COVER_FALLBACK : coverUrl,
+  );
   if (!word) return null;
 
   const meaning = word.meanings[0];
