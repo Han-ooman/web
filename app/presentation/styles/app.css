@@ -74,9 +74,12 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Jangan overflow-x: clip di body. Satu sumbu non-visible memaksa sumbu
+   lain jadi auto (CSS overflow pairing) → body jadi scrollport →
+   backdrop-filter navbar/kartu kaca mati. Clamp lebar di anak (wotd,
+   hero) sudah cukup untuk Safari. */
 body {
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-  overflow-x: clip;
 }
 
 /* Peran verifikator: biru (mobile verifierBlue), bukan hijau status kata. */
@@ -191,7 +194,6 @@ body {
 .wotd-card {
   position: relative;
   z-index: 1;
-  overflow: visible;
 }
 
 /* Sembunyikan di mobile / tablet (< Mantine md = 62em) */
@@ -268,19 +270,18 @@ body {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  overflow: clip;
-  aspect-ratio: 1032 / 176;
+  /* Jangan aspect-ratio + overflow clip: tinggi terkunci (~width*176/1032)
+     memotong lemma/terjemahan/definisi. Cover tetap absolute fill. */
+  overflow: hidden;
   min-height: 96px;
+  height: auto;
   background-color: #1a140c;
   background-image: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  /* Putih tipis di atas slab gelap - jangan hitam (kelihatan bingkai hitam). */
+  border-color: rgba(255, 255, 255, 0.38);
   color: #fff;
-}
-
-/* Tema terang: garis halus di kanvas #e7ebf0, bukan tepi putih di atas slab gelap. */
-:root[data-mantine-color-scheme='light'] .app-shell-canvas .mantine-Card-root.wotd-card {
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 :root[data-mantine-color-scheme='dark'] .app-shell-canvas .mantine-Card-root.wotd-card {
@@ -300,14 +301,6 @@ body {
   min-width: 0;
   object-fit: cover;
   object-position: center bottom;
-}
-
-/* min-height 96px + aspect-ratio membuat Safari melebar kartu
-   (96 * 1032/176 ~ 563px) sampai melewati layar. */
-@media (max-width: 36em) {
-  .app-shell-canvas .mantine-Card-root.wotd-card {
-    aspect-ratio: auto;
-  }
 }
 
 .wotd-cover-scrim {
@@ -334,7 +327,8 @@ body {
 .wotd-card-body {
   position: relative;
   width: 100%;
-  padding: 2px 140px 2px 12px;
+  min-width: 0;
+  padding: 10px 140px 10px 12px;
 }
 
 .wotd-sun {
@@ -364,7 +358,9 @@ body {
   font-family: var(--mantine-font-family-headings);
   font-size: var(--mantine-h1-font-size);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .wotd-translation {

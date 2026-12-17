@@ -75,7 +75,7 @@ export function WordOfTheDayCard({
           <Box className="wotd-sun" aria-hidden>
             <Sun size={14} color="#fff" />
           </Box>
-          <Text className="wotd-lemma" truncate>
+          <Text className="wotd-lemma">
             {word.lemma}
           </Text>
         </Group>
