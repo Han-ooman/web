@@ -232,8 +232,12 @@ body {
 .app-shell-canvas .mantine-Paper-root {
   background-color: rgba(255, 255, 255, 0.36);
   background-image: none;
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  /* Jangan tulis -webkit-backdrop-filter di source. LightningCSS (Vite 8)
+     kalau lihat keduanya + saturate() membuang property unprefixed - Chrome
+     modern (Electron/Cursor 150+) mengabaikan -webkit saja → kaca mati di
+     prod. Satu deklarasi unprefixed + var: minify mengeluarkan keduanya. */
+  --app-glass-filter: blur(40px) saturate(180%);
+  backdrop-filter: var(--app-glass-filter);
   border-color: rgba(255, 255, 255, 0.38);
   box-shadow: none;
 }
@@ -278,7 +282,6 @@ body {
   background-color: #1a140c;
   background-image: none;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   /* Putih tipis di atas slab gelap - jangan hitam (kelihatan bingkai hitam). */
   border-color: rgba(255, 255, 255, 0.38);
   color: #fff;
@@ -288,7 +291,6 @@ body {
   background-color: #1a140c;
   background-image: none;
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   border-color: rgba(255, 255, 255, 0.1);
 }
 
@@ -402,7 +404,6 @@ body {
   background-color: #fff;
   border-color: rgba(0, 0, 0, 0.08);
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 :root[data-mantine-color-scheme='dark']
@@ -411,7 +412,6 @@ body {
   background-color: #1c1d20;
   border-color: rgba(255, 255, 255, 0.1);
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 :root[data-mantine-color-scheme='dark'] .app-topbar {
