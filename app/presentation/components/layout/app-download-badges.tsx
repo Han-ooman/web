@@ -6,7 +6,9 @@ const PLAY_STORE_URL = withSambaskuUtm(
   'https://play.google.com/store/apps/details?id=com.iamutaki.sambasku',
 );
 
-const APP_STORE_URL = '#';
+const APP_STORE_URL = withSambaskuUtm(
+  'https://apps.apple.com/us/app/sambasku/id6841325694',
+);
 
 /** google_play.webp 250x75, app_store.png 1024x304. */
 const PLAY_STORE_ASPECT = 250 / 75;
@@ -38,6 +40,8 @@ export function AppDownloadBadges({ h = 36 }: { h?: number }) {
       </Anchor>
       <Anchor
         href={APP_STORE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
         underline="never"
         aria-label={t('common_getAppStoreAria')}
       >
