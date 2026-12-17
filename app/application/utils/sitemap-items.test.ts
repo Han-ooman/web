@@ -72,6 +72,25 @@ describe('buildSitemapItems', () => {
       ['/acara/pawai-blok-keywords'],
     );
   });
+
+  it('layanan masuk sekali, lastmod dari tanggal yang lebih baru', () => {
+    const items = buildSitemapItems({
+      words: [],
+      wisataSlugs: [],
+      kulinerSlugs: [],
+      layananSlugs: [
+        { slug: 'ambulans-semparuk', updatedAt: '2026-01-01T00:00:00.000Z' },
+        { slug: 'ambulans-semparuk', updatedAt: '2026-11-15T00:00:00.000Z' },
+      ],
+    });
+    const layanan = items.filter((item) => item.bare.startsWith('/layanan/'));
+    assert.deepEqual(
+      layanan.map((item) => item.bare),
+      ['/layanan/ambulans-semparuk'],
+    );
+    assert.equal(layanan[0]?.lastmod, '2026-11-15');
+    assert.equal(items.filter((item) => item.bare === '/layanan').length, 1);
+  });
 });
 
 describe('collectVerifiedWords', () => {

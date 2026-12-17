@@ -15,7 +15,7 @@ import {
   withCanonicalPath,
 } from './edge/cache-policy';
 import {
-  apiConnectOriginsFrom,
+  connectOriginsWithPublicApi,
   buildSecurityHeaders,
 } from './edge/security-headers';
 
@@ -25,7 +25,7 @@ const requestHandler = createRequestHandler(
 );
 
 const SECURITY_HEADERS = buildSecurityHeaders({
-  apiConnectOrigins: apiConnectOriginsFrom([
+  apiConnectOrigins: connectOriginsWithPublicApi([
     env.apiBaseUrl,
     ...env.apiBaseUrlFallbacks,
   ]),

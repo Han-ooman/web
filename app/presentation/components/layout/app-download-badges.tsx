@@ -28,6 +28,7 @@ export function AppDownloadBadges({ h = 36 }: { h?: number }) {
         rel="noopener noreferrer"
         underline="never"
         aria-label={t('common_getAppAria')}
+        style={{ cursor: 'pointer' }}
       >
         <Image
           src="/google_play.webp"
@@ -36,6 +37,7 @@ export function AppDownloadBadges({ h = 36 }: { h?: number }) {
           w={playW}
           fit="contain"
           decoding="async"
+          style={{ cursor: 'pointer' }}
         />
       </Anchor>
       <Anchor
@@ -44,6 +46,7 @@ export function AppDownloadBadges({ h = 36 }: { h?: number }) {
         rel="noopener noreferrer"
         underline="never"
         aria-label={t('common_getAppStoreAria')}
+        style={{ cursor: 'pointer' }}
       >
         <Image
           src="/app_store.png"
@@ -52,6 +55,7 @@ export function AppDownloadBadges({ h = 36 }: { h?: number }) {
           w={appStoreW}
           fit="contain"
           decoding="async"
+          style={{ cursor: 'pointer' }}
         />
       </Anchor>
     </Group>

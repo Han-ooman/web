@@ -50,24 +50,52 @@ function uniqueWords(words: readonly SitemapWord[]): SitemapWord[] {
   return [...byLemma.values()];
 }
 
-function uniqueSlugs(slugs: readonly string[]): string[] {
-  return [
-    ...new Set(slugs.map((slug) => slug.trim()).filter((slug) => slug !== "")),
-  ];
+/** String slug, atau slug plus tanggal sumber untuk `lastmod`. */
+export type SitemapSlugRef =
+  | string
+  | { slug: string; updatedAt?: string | null };
+
+function slugDetails(
+  slugs: readonly SitemapSlugRef[] | undefined,
+  prefix: string,
+  priority: string,
+  changefreq: string,
+): SitemapItem[] {
+  const bySlug = new Map<string, string | null | undefined>();
+  for (const raw of slugs ?? []) {
+    const slug = (typeof raw === "string" ? raw : raw.slug).trim();
+    if (!slug) continue;
+    const updatedAt = typeof raw === "string" ? undefined : raw.updatedAt;
+    if (!bySlug.has(slug)) {
+      bySlug.set(slug, updatedAt);
+      continue;
+    }
+    const prevDay = lastmodOf(bySlug.get(slug)) ?? "";
+    const nextDay = lastmodOf(updatedAt) ?? "";
+    if (nextDay > prevDay) bySlug.set(slug, updatedAt);
+  }
+  return [...bySlug.entries()].map(([slug, updatedAt]) => ({
+    bare: `${prefix}/${encodeURIComponent(slug)}`,
+    priority,
+    changefreq,
+    lastmod: lastmodOf(updatedAt),
+  }));
 }
 
 /**
  * Satu urlset: rute statis, tiap slug tempat dari API (halaman /wisata/:slug
- * menerima semua kategori), kuliner dari cuisines.json, halaman huruf, lemma.
- * Slug ganda di sumber hanya ditulis sekali.
+ * menerima semua kategori), kuliner, acara, usaha, ensiklopedia, layanan,
+ * halaman huruf, lemma. Slug ganda di sumber hanya ditulis sekali.
+ * `lastmod` hanya bila sumber membawa tanggal ISO.
  */
 export function buildSitemapItems(input: {
   words: readonly SitemapWord[];
-  wisataSlugs: readonly string[];
-  kulinerSlugs: readonly string[];
-  acaraSlugs?: readonly string[];
-  usahaSlugs?: readonly string[];
-  encyclopediaSlugs?: readonly string[];
+  wisataSlugs: readonly SitemapSlugRef[];
+  kulinerSlugs: readonly SitemapSlugRef[];
+  acaraSlugs?: readonly SitemapSlugRef[];
+  usahaSlugs?: readonly SitemapSlugRef[];
+  encyclopediaSlugs?: readonly SitemapSlugRef[];
+  layananSlugs?: readonly SitemapSlugRef[];
 }): SitemapItem[] {
   const words = uniqueWords(input.words);
   const letters = [
@@ -78,48 +106,17 @@ export function buildSitemapItems(input: {
     ),
   ].sort();
 
-  const wisata = uniqueSlugs(input.wisataSlugs).map(
-    (slug) =>
-      ({
-        bare: `/wisata/${encodeURIComponent(slug)}`,
-        priority: "0.55",
-        changefreq: "monthly",
-      }) satisfies SitemapItem,
+  const wisata = slugDetails(input.wisataSlugs, "/wisata", "0.55", "monthly");
+  const kuliner = slugDetails(input.kulinerSlugs, "/kuliner", "0.55", "monthly");
+  const acara = slugDetails(input.acaraSlugs, "/acara", "0.55", "weekly");
+  const usaha = slugDetails(input.usahaSlugs, "/usaha", "0.55", "monthly");
+  const encyclopedia = slugDetails(
+    input.encyclopediaSlugs,
+    "/ensiklopedia",
+    "0.6",
+    "monthly",
   );
-  const kuliner = uniqueSlugs(input.kulinerSlugs).map(
-    (slug) =>
-      ({
-        bare: `/kuliner/${encodeURIComponent(slug)}`,
-        priority: "0.55",
-        changefreq: "monthly",
-      }) satisfies SitemapItem,
-  );
-  const acara = uniqueSlugs(input.acaraSlugs ?? []).map(
-    (slug) =>
-      ({
-        bare: `/acara/${encodeURIComponent(slug)}`,
-        priority: "0.55",
-        changefreq: "weekly",
-      }) satisfies SitemapItem,
-  );
-
-  const usaha = uniqueSlugs(input.usahaSlugs ?? []).map(
-    (slug) =>
-      ({
-        bare: `/usaha/${encodeURIComponent(slug)}`,
-        priority: "0.55",
-        changefreq: "monthly",
-      }) satisfies SitemapItem,
-  );
-
-  const encyclopedia = uniqueSlugs(input.encyclopediaSlugs ?? []).map(
-    (slug) =>
-      ({
-        bare: `/ensiklopedia/${encodeURIComponent(slug)}`,
-        priority: "0.6",
-        changefreq: "monthly",
-      }) satisfies SitemapItem,
-  );
+  const layanan = slugDetails(input.layananSlugs, "/layanan", "0.55", "monthly");
 
   // Urutan: hub brand dulu, detail domain, baru lemma di paling belakang
   // dengan priority rendah. Google sitelinks branded query sering mengangkat
@@ -151,6 +148,7 @@ export function buildSitemapItems(input: {
     ...kuliner,
     ...acara,
     ...usaha,
+    ...layanan,
     ...encyclopedia,
     ...words.map(
       (word) =>

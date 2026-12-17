@@ -7,8 +7,9 @@ import {
   ScrollRestoration,
   Link,
   useParams,
-} from 'react-router';
+} from "react-router";
 import {
+  ActionIcon,
   Anchor,
   Button,
   ColorSchemeScript,
@@ -22,60 +23,64 @@ import {
   createTheme,
   mantineHtmlProps,
   useComputedColorScheme,
-} from '@mantine/core';
-import { Home, AlertCircle, RefreshCw } from 'lucide-react';
-import { useEffect, useSyncExternalStore } from 'react';
-import type { Route } from './+types/root';
+} from "@mantine/core";
+import { Home, AlertCircle, RefreshCw } from "lucide-react";
+import { useEffect, useSyncExternalStore } from "react";
+import type { Route } from "./+types/root";
 import {
   DEFAULT_LOCALE,
   isAppLocale,
   localePath,
-} from '@/application/i18n/locales';
-import { getFixedT } from '@/application/i18n/i18n-instance';
-import { AppError } from './infrastructure/api/api-client';
-import { env } from './infrastructure/config/env';
-import { GoogleAnalytics } from './presentation/components/google-analytics';
-import './presentation/styles/app.css';
+} from "@/application/i18n/locales";
+import { getFixedT } from "@/application/i18n/i18n-instance";
+import { AppError } from "./infrastructure/api/api-client";
+import { env } from "./infrastructure/config/env";
+import { GoogleAnalytics } from "./presentation/components/google-analytics";
+import "./presentation/styles/app.css";
 
 const theme = createTheme({
   fontFamily: "'Plus Jakarta Sans', sans-serif",
   headings: { fontFamily: "'Plus Jakarta Sans', sans-serif" },
+  components: {
+    Button: Button.extend({ defaultProps: { radius: "xl" } }),
+    ActionIcon: ActionIcon.extend({ defaultProps: { radius: "xl" } }),
+  },
 });
 
 export const links: Route.LinksFunction = () => [
   {
-    rel: 'icon',
-    href: '/favicon-192.png',
-    type: 'image/png',
-    sizes: '192x192',
+    rel: "icon",
+    href: "/favicon-192.png",
+    type: "image/png",
+    sizes: "192x192",
   },
-  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   {
-    rel: 'preload',
-    href: '/fonts/pjs-latin-var.woff2',
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: 'anonymous',
-  },
-  {
-    rel: 'alternate',
-    type: 'application/rss+xml',
-    title: 'SambasKu RSS',
-    href: '/rss.xml',
+    rel: "preload",
+    href: "/fonts/pjs-latin-var.woff2",
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
   },
   {
-    rel: 'alternate',
-    type: 'text/plain',
-    title: 'llms.txt',
-    href: '/llms.txt',
+    rel: "alternate",
+    type: "application/rss+xml",
+    title: "SambasKu RSS",
+    href: "/rss.xml",
   },
   {
-    rel: 'alternate',
-    type: 'text/plain',
-    title: 'llms-full.txt',
-    href: '/llms-full.txt',
+    rel: "alternate",
+    type: "text/plain",
+    title: "llms.txt",
+    href: "/llms.txt",
   },
-  { rel: 'manifest', href: '/manifest.webmanifest' },
+  {
+    rel: "alternate",
+    type: "text/plain",
+    title: "llms-full.txt",
+    href: "/llms-full.txt",
+  },
+  { rel: "manifest", href: "/manifest.webmanifest" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -88,8 +93,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* theme-color mengikuti skema warna aktif (address bar mobile) */}
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1b1e" />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: light)"
+          content="#ffffff"
+        />
+        <meta
+          name="theme-color"
+          media="(prefers-color-scheme: dark)"
+          content="#1a1b1e"
+        />
         {/* iOS Add to Home Screen: tanpa trio ini ikon tetap membuka tab Safari. */}
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -113,8 +126,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   useEffect(() => {
     // SW hanya di produksi: staging/dev bebas cache yang membingungkan.
-    if (env.isProd && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+    if (env.isProd && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
         // gagal register (mis. browser privat): abaikan, situs tetap jalan
       });
     }
@@ -137,28 +150,32 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const t = getFixedT(locale);
   // Tema mengikuti skema terkomputasi Mantine; GIF dipilih setelah mount
   // supaya markup SSR dan hidrasi pertama identik (pola theme-toggle.tsx).
-  const computedScheme = useComputedColorScheme('light');
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const isDark = mounted && computedScheme === 'dark';
+  const computedScheme = useComputedColorScheme("light");
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  const isDark = mounted && computedScheme === "dark";
 
-  let message = t('errors_generic');
-  let details = t('errors_genericDetail');
+  let message = t("errors_generic");
+  let details = t("errors_genericDetail");
   let is404 = false;
 
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) {
       is404 = true;
-      message = t('errors_notFoundTitle');
-      details = t('errors_notFoundDetail');
+      message = t("errors_notFoundTitle");
+      details = t("errors_notFoundDetail");
     } else {
-      message = t('errors_errorStatus', { status: error.status });
+      message = t("errors_errorStatus", { status: error.status });
       // `statusText` datang dari Response yang dilempar loader dan sepenuhnya
       // di luar kendali kita. Untuk 5xx-ish ia boleh memuat detail internal
       // (pesan fetch, nama host, dsb), jadi pakai teks generik - tidak pernah
       // render apa pun dari sumber tak tepercaya di status server (pentest
       // BH-13). Di bawah 500 statusText selalu literal HTTP, jadi aman.
       details =
-        error.status >= 500 ? t('errors_generic') : error.statusText || details;
+        error.status >= 500 ? t("errors_generic") : error.statusText || details;
     }
   } else if (error instanceof AppError) {
     // Hanya pesan error aplikasi (milik kita, user-facing) yang boleh
@@ -178,7 +195,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     >
       {is404 ? (
         <Image
-          src={isDark ? '/404_warning_black.gif' : '/404_warning_white.gif'}
+          src={isDark ? "/404_warning_black.gif" : "/404_warning_white.gif"}
           alt=""
           w={240}
           fit="contain"
@@ -198,11 +215,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       <Stack align="center" gap="sm" mt="md">
         <Button
           component={Link}
-          to={localePath(locale, '/')}
+          to={localePath(locale, "/")}
           leftSection={<Home size={16} />}
           variant="light"
         >
-          {t('common_backHome')}
+          {t("common_backHome")}
         </Button>
         {!is404 && (
           <Button
@@ -210,7 +227,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
             onClick={() => window.location.reload()}
             leftSection={<RefreshCw size={16} />}
           >
-            {t('common_reload')}
+            {t("common_reload")}
           </Button>
         )}
       </Stack>
@@ -221,54 +238,52 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         <Stack align="center" gap="xs" mt="xl" maw={420} w="100%">
           <form
             method="get"
-            action={localePath(locale, '/search')}
-            style={{ display: 'flex', gap: 8, width: '100%' }}
+            action={localePath(locale, "/search")}
+            style={{ display: "flex", gap: 8, width: "100%" }}
           >
             <input
               type="search"
               name="q"
-              placeholder={t('search_placeholderLemma')}
-              aria-label={t('search_placeholderLemma')}
+              placeholder={t("search_placeholderLemma")}
+              aria-label={t("search_placeholderLemma")}
               style={{
                 flex: 1,
-                padding: '8px 12px',
+                padding: "8px 12px",
                 borderRadius: 8,
-                border: '1px solid var(--mantine-color-default-border)',
-                background: 'var(--mantine-color-body)',
-                color: 'var(--mantine-color-text)',
+                border: "1px solid var(--mantine-color-default-border)",
+                background: "var(--mantine-color-body)",
+                color: "var(--mantine-color-text)",
                 fontSize: 14,
               }}
             />
             <button
               type="submit"
               style={{
-                padding: '8px 14px',
+                padding: "8px 14px",
                 borderRadius: 8,
-                border: 'none',
-                background: 'var(--mantine-primary-color-filled)',
-                color: 'var(--mantine-color-white)',
+                border: "none",
+                background: "var(--mantine-primary-color-filled)",
+                color: "var(--mantine-color-white)",
                 fontSize: 14,
-                cursor: 'pointer',
+                cursor: "pointer",
               }}
             >
-              {t('search_submit')}
+              {t("search_submit")}
             </button>
           </form>
           <Group gap={4} justify="center" wrap="wrap">
-            {'abcdefghijklmnopqrstuvwxyz'
-              .split('')
-              .map((l) => (
-                <Anchor
-                  key={l}
-                  component={Link}
-                  to={localePath(locale, `/huruf/${l}`)}
-                  size="xs"
-                  c="dimmed"
-                  tt="uppercase"
-                >
-                  {l}
-                </Anchor>
-              ))}
+            {"abcdefghijklmnopqrstuvwxyz".split("").map((l) => (
+              <Anchor
+                key={l}
+                component={Link}
+                to={localePath(locale, `/huruf/${l}`)}
+                size="xs"
+                c="dimmed"
+                tt="uppercase"
+              >
+                {l}
+              </Anchor>
+            ))}
           </Group>
         </Stack>
       )}

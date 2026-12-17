@@ -684,3 +684,54 @@ export function buildEncyclopediaArticleJsonLd(
     ],
   };
 }
+
+/** ItemList halaman daftar ensiklopedia. Hanya judul + URL. */
+export function buildEncyclopediaListJsonLd(
+  articles: readonly { slug: string; title: string }[],
+  localeInput?: string,
+) {
+  const locale = resolveLocale(localeInput);
+  const t = getFixedT(locale);
+  const listUrl = `${env.appUrl}${localePath(locale, "/ensiklopedia")}`;
+  const homeUrl = `${env.appUrl}${localePath(locale, "/")}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${listUrl}#collection`,
+        name: t("encyclopedia_heading"),
+        url: listUrl,
+        inLanguage: locale,
+        isPartOf: { "@id": `${homeUrl}#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: articles.map((article, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: article.title,
+            url: `${env.appUrl}${localePath(locale, `/ensiklopedia/${encodeURIComponent(article.slug)}`)}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${listUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: t("word_homeCrumb"),
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t("encyclopedia_heading"),
+            item: listUrl,
+          },
+        ],
+      },
+    ],
+  };
+}

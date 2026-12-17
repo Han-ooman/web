@@ -24,6 +24,7 @@ export function meta({ params, loaderData }: Route.MetaArgs) {
       'Cuplikan silsilah keluarga Bejelujur yang dibagikan pemilik. Orang yang masih hidup disamarkan.',
     path: localePath(locale, `/bejelujur/public/${params.slug}`),
     locale,
+    noindexAlways: true,
   });
 }
 

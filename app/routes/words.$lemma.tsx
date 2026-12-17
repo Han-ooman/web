@@ -435,7 +435,7 @@ export default function WordDetailPage() {
           </Stack>
         </Stack>
 
-        {/* CTA internal link ke Ruang Diskusi — tangkap intent "tanya terjemahan"
+        {/* CTA internal link ke Ruang Diskusi - tangkap intent "tanya terjemahan"
             yang tidak terjawab definisi (SEO + konversi diskusi). */}
         <Paper withBorder radius="md" p="md">
           <Stack gap={4}>

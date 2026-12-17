@@ -45,6 +45,7 @@ export function Header() {
               to={lp('/')}
               underline="never"
               aria-label={t('nav_homeAria')}
+              style={{ cursor: 'pointer' }}
             >
               <Logo h={36} eager />
             </Anchor>

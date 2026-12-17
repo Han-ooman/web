@@ -6,6 +6,7 @@ import {
   apiConnectOriginsFrom,
   buildCsp,
   buildSecurityHeaders,
+  connectOriginsWithPublicApi,
 } from './security-headers.ts';
 
 /**
@@ -33,6 +34,15 @@ describe('apiConnectOriginsFrom', () => {
         'https://cloudflare.sambasku.com/api/v1',
       ]),
       ['https://api.sambasku.com', 'https://cloudflare.sambasku.com'],
+    );
+  });
+
+  it('playground produksi ikut walau tier lain', () => {
+    assert.deepEqual(
+      connectOriginsWithPublicApi([
+        'https://sambasku-staging.iamutaki.com/api/v1',
+      ]),
+      ['https://sambasku-staging.iamutaki.com', 'https://api.sambasku.com'],
     );
   });
 

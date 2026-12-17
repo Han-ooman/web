@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { reactRouter } from '@react-router/dev/vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { apiConnectOriginsFrom, buildSecurityHeaders } from './app/edge/security-headers';
+import { connectOriginsWithPublicApi, buildSecurityHeaders } from './app/edge/security-headers';
 
 /**
  * Tulis ulang `public/_headers` dari modul header yang sama dengan yang dipakai
@@ -75,7 +75,7 @@ function generateHeadersFile(): Plugin {
       const envVars = loadEnv(mode, root, 'VITE_');
 
       const headers = buildSecurityHeaders({
-        apiConnectOrigins: apiConnectOriginsFrom([
+        apiConnectOrigins: connectOriginsWithPublicApi([
           envVars.VITE_API_BASE_URL ?? '',
           ...(envVars.VITE_API_BASE_URL_FALLBACKS ?? '').split(','),
         ]),

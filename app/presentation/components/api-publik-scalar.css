@@ -1,0 +1,72 @@
+/* Chrome Scalar ikut kanvas situs, bukan palet abu Scalar.
+   Terang: #e7ebf0 + kaca putih. Gelap: #101114 + kaca putih tipis.
+   Selektor atribut menang atas .light-mode / .dark-mode di body,
+   termasuk saat class itu tertinggal setelah ganti tema.
+   Kartu contoh (.request-card) tidak disentuh: Scalar mengunci class
+   dark-mode di situ supaya warna kode tetap kontras. */
+:root[data-mantine-color-scheme='light'] .api-publik-scalar,
+:root[data-mantine-color-scheme='light'] .api-publik-scalar .scalar-app {
+  --scalar-background-1: transparent;
+  --scalar-background-2: rgba(255, 255, 255, 0.36);
+  --scalar-background-3: rgba(255, 255, 255, 0.55);
+  --scalar-color-1: var(--mantine-color-text);
+  --scalar-color-2: var(--mantine-color-dimmed);
+  --scalar-color-3: var(--mantine-color-placeholder);
+  --scalar-color-accent: var(--mantine-primary-color-filled);
+  --scalar-background-accent: var(--mantine-primary-color-light);
+  --scalar-border-color: rgba(255, 255, 255, 0.38);
+  --scalar-button-1: var(--mantine-primary-color-filled);
+  --scalar-button-1-hover: var(--mantine-primary-color-filled-hover);
+  --scalar-button-1-color: var(--mantine-primary-color-contrast);
+  --scalar-sidebar-background-1: rgba(255, 255, 255, 0.36);
+  --scalar-sidebar-color-1: var(--mantine-color-text);
+  --scalar-sidebar-color-2: var(--mantine-color-dimmed);
+  --scalar-sidebar-border-color: rgba(255, 255, 255, 0.38);
+  --scalar-sidebar-item-hover-background: rgba(255, 255, 255, 0.55);
+  --scalar-sidebar-item-hover-color: var(--mantine-color-text);
+  --scalar-sidebar-item-active-background: rgba(255, 255, 255, 0.55);
+  --scalar-sidebar-color-active: var(--mantine-color-text);
+  --scalar-sidebar-search-background: rgba(255, 255, 255, 0.55);
+  --scalar-sidebar-search-color: var(--mantine-color-dimmed);
+  color-scheme: light;
+}
+
+:root[data-mantine-color-scheme='dark'] .api-publik-scalar,
+:root[data-mantine-color-scheme='dark'] .api-publik-scalar .scalar-app {
+  --scalar-background-1: transparent;
+  --scalar-background-2: rgba(255, 255, 255, 0.07);
+  --scalar-background-3: rgba(255, 255, 255, 0.12);
+  --scalar-color-1: var(--mantine-color-text);
+  --scalar-color-2: var(--mantine-color-dimmed);
+  --scalar-color-3: var(--mantine-color-placeholder);
+  --scalar-color-accent: var(--mantine-primary-color-filled);
+  --scalar-background-accent: var(--mantine-primary-color-light);
+  --scalar-border-color: rgba(255, 255, 255, 0.1);
+  --scalar-button-1: var(--mantine-primary-color-filled);
+  --scalar-button-1-hover: var(--mantine-primary-color-filled-hover);
+  --scalar-button-1-color: var(--mantine-primary-color-contrast);
+  --scalar-sidebar-background-1: rgba(255, 255, 255, 0.07);
+  --scalar-sidebar-color-1: var(--mantine-color-text);
+  --scalar-sidebar-color-2: var(--mantine-color-dimmed);
+  --scalar-sidebar-border-color: rgba(255, 255, 255, 0.1);
+  --scalar-sidebar-item-hover-background: rgba(255, 255, 255, 0.12);
+  --scalar-sidebar-item-hover-color: var(--mantine-color-text);
+  --scalar-sidebar-item-active-background: rgba(255, 255, 255, 0.12);
+  --scalar-sidebar-color-active: var(--mantine-color-text);
+  --scalar-sidebar-search-background: rgba(255, 255, 255, 0.12);
+  --scalar-sidebar-search-color: var(--mantine-color-dimmed);
+  color-scheme: dark;
+}
+
+.api-publik-scalar {
+  background: transparent;
+  color: var(--mantine-color-text);
+  font-family: inherit;
+}
+
+.api-publik-scalar .scalar-app,
+.api-publik-scalar .references-layout {
+  font-family: inherit;
+  background: transparent;
+  color: var(--mantine-color-text);
+}

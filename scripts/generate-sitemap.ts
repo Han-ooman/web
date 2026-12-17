@@ -16,6 +16,7 @@ import { buildUrlsetXml } from '../app/application/utils/sitemap.ts';
 import {
   buildSitemapItems,
   collectVerifiedWords,
+  type SitemapSlugRef,
 } from '../app/application/utils/sitemap-items.ts';
 import {
   parseApiCuisine,
@@ -52,6 +53,80 @@ interface PlacesPayload {
 interface CuisinesApiPayload {
   success?: boolean;
   data?: { items?: unknown[] };
+}
+
+interface SlugListPayload {
+  success?: boolean;
+  data?: {
+    items?: {
+      slug?: string;
+      updated_at?: string | null;
+      published_at?: string | null;
+    }[];
+    next_cursor?: string | null;
+    meta?: { next_cursor?: string | null; has_more?: boolean };
+  };
+}
+
+const SLUG_PAGE_CAP = 40;
+
+function nextListCursor(data: SlugListPayload['data']): string | null {
+  if (!data) return null;
+  if (data.meta?.has_more === false) return null;
+  const cursor = data.next_cursor || data.meta?.next_cursor;
+  return cursor && cursor.trim() !== '' ? cursor : null;
+}
+
+/**
+ * Semua halaman slug. Masih ada cursor setelah batas = lempar, jangan
+ * kembalikan daftar terpotong (R2 kemarin harus tetap hidup).
+ */
+async function fetchSlugPages(
+  path: string,
+  label: string,
+  options: {
+    /** Kosong = satu permintaan, tanpa query cursor (mis. GET /layanan). */
+    cursorParam?: 'before' | 'cursor';
+    /** Di bawah batas validator API. Kosong = jangan kirim limit. */
+    limit?: number;
+    dateField: 'updated_at' | 'published_at';
+  },
+): Promise<SitemapSlugRef[]> {
+  const slugs: SitemapSlugRef[] = [];
+  let cursor: string | undefined;
+  const pageCap = options.cursorParam ? SLUG_PAGE_CAP : 1;
+  for (let page = 0; page < pageCap; page++) {
+    const url = apiListUrl(path);
+    if (options.limit) url.searchParams.set('limit', String(options.limit));
+    if (cursor && options.cursorParam) {
+      url.searchParams.set(options.cursorParam, cursor);
+    }
+    const body = await fetchSitemapJson<SlugListPayload>(url, { label });
+    const items = body.data?.items;
+    if (!body.success || !Array.isArray(items)) {
+      throw new Error(`${label} tidak mengembalikan daftar`);
+    }
+    for (const row of items) {
+      if (typeof row.slug !== 'string' || row.slug.trim() === '') continue;
+      slugs.push({
+        slug: row.slug,
+        updatedAt:
+          options.dateField === 'published_at'
+            ? row.published_at
+            : row.updated_at,
+      });
+    }
+    const next = nextListCursor(body.data);
+    if (body.data?.meta?.has_more && !next) {
+      throw new Error(`${label} terpotong: cursor hilang`);
+    }
+    if (!next) return slugs;
+    if (page === SLUG_PAGE_CAP - 1) {
+      throw new Error(`${label} terpotong: masih ada halaman`);
+    }
+    cursor = next;
+  }
+  throw new Error(`${label} terpotong: masih ada halaman`);
 }
 
 function apiListUrl(path: string): URL {
@@ -142,11 +217,30 @@ async function main(): Promise<void> {
     throw new Error('pakai: generate-sitemap.ts <path-keluaran>');
   }
 
-  const [words, placeSlugs, cuisineSlugs] = await Promise.all([
-    collectVerifiedWords(fetchWordPage, MAX_PAGES),
-    fetchPlaceSlugs(),
-    fetchCuisineSlugs(),
-  ]);
+  const [words, placeSlugs, cuisineSlugs, acara, usaha, encyclopedia, layanan] =
+    await Promise.all([
+      collectVerifiedWords(fetchWordPage, MAX_PAGES),
+      fetchPlaceSlugs(),
+      fetchCuisineSlugs(),
+      fetchSlugPages('/events', 'GET /events', {
+        cursorParam: 'before',
+        limit: 100,
+        dateField: 'updated_at',
+      }),
+      fetchSlugPages('/usaha', 'GET /usaha', {
+        cursorParam: 'before',
+        limit: 100,
+        dateField: 'updated_at',
+      }),
+      fetchSlugPages('/encyclopedia/articles', 'GET /encyclopedia/articles', {
+        cursorParam: 'cursor',
+        limit: 50,
+        dateField: 'published_at',
+      }),
+      fetchSlugPages('/layanan', 'GET /layanan', {
+        dateField: 'updated_at',
+      }),
+    ]);
   if (!placeSlugs) throw new Error('daftar tempat gagal dimuat');
   if (!cuisineSlugs) throw new Error('daftar kuliner gagal dimuat');
 
@@ -156,12 +250,18 @@ async function main(): Promise<void> {
       words,
       wisataSlugs: placeSlugs,
       kulinerSlugs: cuisineSlugs,
+      acaraSlugs: acara,
+      usahaSlugs: usaha,
+      encyclopediaSlugs: encyclopedia,
+      layananSlugs: layanan,
     }),
   );
 
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, xml, 'utf8');
-  console.log(`sitemap ${words.length} lemma, ${Buffer.byteLength(xml)} byte -> ${out}`);
+  console.log(
+    `sitemap ${words.length} lemma, ${acara.length} acara, ${usaha.length} usaha, ${encyclopedia.length} ensiklopedia, ${layanan.length} layanan, ${Buffer.byteLength(xml)} byte -> ${out}`,
+  );
 }
 
 main().catch((err: unknown) => {

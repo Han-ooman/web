@@ -29,7 +29,11 @@ import {
   listEncyclopediaArticles,
   listEncyclopediaCategories,
 } from "../application/use-cases/encyclopedia.use-case";
-import { buildMetaTags } from "../application/utils/seo";
+import {
+  buildEncyclopediaListJsonLd,
+  buildMetaTags,
+} from "../application/utils/seo";
+import { env } from "../infrastructure/config/env";
 import {
   DEFAULT_LOCALE,
   isAppLocale,
@@ -47,16 +51,28 @@ import { useEffect } from "react";
 
 const THUMB = 96;
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta({ params, loaderData }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
   const t = getFixedT(locale);
-  return buildMetaTags({
-    title: t("encyclopedia_seoTitle"),
-    description: t("encyclopedia_seoDescription"),
-    keywords: t("encyclopedia_seoKeywords"),
-    path: localePath(locale, "/ensiklopedia"),
-    locale,
-  });
+  return [
+    ...buildMetaTags({
+      title: t("encyclopedia_seoTitle"),
+      description: t("encyclopedia_seoDescription"),
+      keywords: t("encyclopedia_seoKeywords"),
+      path: localePath(locale, "/ensiklopedia"),
+      locale,
+    }),
+    ...(env.isProd && loaderData?.items?.length
+      ? [
+          {
+            "script:ld+json": buildEncyclopediaListJsonLd(
+              loaderData.items,
+              locale,
+            ),
+          },
+        ]
+      : []),
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -134,6 +150,14 @@ export default function EncyclopediaListPage() {
   };
 
   const hasFilter = q || category;
+  const categoryOptions: { value: string; label: string }[] = [];
+  const seenCategory = new Set<string>();
+  for (const categoryOption of categories) {
+    const name = categoryOption.name?.trim();
+    if (!name || seenCategory.has(name)) continue;
+    seenCategory.add(name);
+    categoryOptions.push({ value: name, label: name });
+  }
 
   return (
     <Container size="md" py="xl">
@@ -177,11 +201,8 @@ export default function EncyclopediaListPage() {
           <Group gap="xs" wrap="nowrap">
             <Select
               name="category"
-              data={[
-                { value: "", label: t("encyclopedia_filterAll") },
-                ...categories.map((c) => ({ value: c.name, label: c.name })),
-              ]}
-              defaultValue={category}
+              data={categoryOptions}
+              defaultValue={category || null}
               key={category ?? "all"}
               placeholder={t("encyclopedia_filterAll")}
               size="xs"

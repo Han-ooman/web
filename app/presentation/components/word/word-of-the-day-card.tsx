@@ -1,17 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import {
-  Anchor,
-  Badge,
-  Button,
-  Card,
-  Group,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
-import { Sparkles, ArrowRight, BookOpen } from 'lucide-react';
-import { WordTypeBadge } from './word-type-badge';
+import { Box, Card, Group, Text } from '@mantine/core';
+import { Sun } from 'lucide-react';
 import { formatDateId } from '@/application/utils/formatters';
+import { WOTD_COVER_FALLBACK } from '@/application/use-cases/word.use-case';
 import { useLocalePath } from '@/application/i18n/use-locale';
 import type { WordOfTheDay } from '@/domain/entities/word.entity';
 import {
@@ -19,96 +11,76 @@ import {
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
 
-export function WordOfTheDayCard({ wordOfDay }: { wordOfDay: WordOfTheDay }) {
+function nonEmpty(value: string | null | undefined): string {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed === '-') return '';
+  return trimmed;
+}
+
+export function WordOfTheDayCard({
+  wordOfDay,
+  coverUrl,
+}: {
+  wordOfDay: WordOfTheDay;
+  coverUrl: string;
+}) {
   const word = wordOfDay.word;
   const lp = useLocalePath();
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  const src = brokenUrl === coverUrl ? WOTD_COVER_FALLBACK : coverUrl;
   if (!word) return null;
 
-  const firstMeaning = word.meanings[0];
-
-  const onWotdTap = () => {
-    trackEvent(AnalyticsEvents.wotdTap, { word_id: word.id });
-  };
+  const meaning = word.meanings[0];
+  const translation = nonEmpty(meaning?.translations?.[0]?.translation_text);
+  const definition = nonEmpty(meaning?.definition);
+  const dateLabel = formatDateId(wordOfDay.date);
+  const showDate = dateLabel !== '-';
 
   return (
-    <Card withBorder padding="lg" radius="lg" className="wotd-card">
-        <Stack gap="md">
-          <Group justify="space-between" gap="sm" wrap="wrap">
-            <Group gap="xs">
-              <Badge
-                size="sm"
-                variant="light"
-                color="yellow"
-                leftSection={<Sparkles size={13} />}
-              >
-                Kata Hari Ini
-              </Badge>
-              <Badge size="sm" variant="outline">
-                {formatDateId(wordOfDay.date)}
-              </Badge>
-            </Group>
-
-            {wordOfDay.is_new_this_week && (
-              <Badge size="sm" variant="light" color="green">
-                Baru Pekan Ini
-              </Badge>
-            )}
-          </Group>
-
-          <Stack gap="xs">
-            <Group gap="sm" align="baseline" wrap="wrap">
-              <Anchor
-                component={Link}
-                to={lp(`/words/${encodeURIComponent(word.lemma)}`)}
-                state={{ analyticsSource: 'wotd' }}
-                onClick={onWotdTap}
-                underline="never"
-                c="var(--mantine-color-text)"
-              >
-                <Title order={3}>{word.lemma}</Title>
-              </Anchor>
-              <WordTypeBadge type={word.word_type} />
-              {firstMeaning?.word_class && (
-                <Text size="xs" c="dimmed" fs="italic">
-                  {firstMeaning.word_class.code} ({firstMeaning.word_class.name})
-                </Text>
-              )}
-            </Group>
-
-            {firstMeaning && firstMeaning.definition?.trim() && firstMeaning.definition.trim() !== '-' && (
-              <Text c="dimmed" lineClamp={2} maw={640}>
-                {firstMeaning.definition}
-              </Text>
-            )}
-
-            {firstMeaning?.translations && firstMeaning.translations.length > 0 && firstMeaning.translations.some((tr) => tr.translation_text.trim() && tr.translation_text.trim() !== '-') && (
-              <Text size="sm" c="dimmed">
-                Terjemahan:{' '}
-                <Text span fw={500} c="var(--mantine-color-text)">
-                  {firstMeaning.translations
-                    .filter((tr) => tr.translation_text.trim() && tr.translation_text.trim() !== '-')
-                    .map((tr) => tr.translation_text)
-                    .join(', ')}
-                </Text>
-              </Text>
-            )}
-          </Stack>
-
-          <Button
-            component={Link}
-            to={lp(`/words/${encodeURIComponent(word.lemma)}`)}
-            state={{ analyticsSource: 'wotd' }}
-            onClick={onWotdTap}
-            variant="light"
-            leftSection={<BookOpen size={16} />}
-            rightSection={<ArrowRight size={16} />}
-            size="xs"
-            mt="xs"
-            style={{ alignSelf: 'flex-start' }}
-          >
-            Pelajari Kata Ini
-          </Button>
-        </Stack>
-      </Card>
+    <Card
+      component={Link}
+      to={lp(`/words/${encodeURIComponent(word.lemma)}`)}
+      state={{ analyticsSource: 'wotd' }}
+      onClick={() => {
+        trackEvent(AnalyticsEvents.wotdTap, { word_id: word.id });
+      }}
+      withBorder
+      padding={0}
+      radius={8}
+      className="wotd-card"
+    >
+      <img
+        className="wotd-cover"
+        src={src}
+        alt=""
+        onError={() => {
+          if (src !== WOTD_COVER_FALLBACK) setBrokenUrl(coverUrl);
+        }}
+      />
+      <Box className="wotd-cover-scrim" aria-hidden />
+      <Box className="wotd-card-body">
+        <Group gap={8} wrap="nowrap" align="center">
+          <Box className="wotd-sun" aria-hidden>
+            <Sun size={14} color="#fff" />
+          </Box>
+          <Text className="wotd-lemma" truncate>
+            {word.lemma}
+          </Text>
+        </Group>
+        {translation ? (
+          <Text className="wotd-translation" truncate>
+            {translation}
+          </Text>
+        ) : null}
+        <Text className="wotd-definition" truncate>
+          {definition || '-'}
+        </Text>
+      </Box>
+      {showDate ? (
+        <Text className="wotd-date" component="span">
+          {dateLabel}
+        </Text>
+      ) : null}
+    </Card>
   );
 }

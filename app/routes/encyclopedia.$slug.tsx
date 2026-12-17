@@ -16,8 +16,6 @@ import {
 } from "@mantine/core";
 import { Calendar, BookOpen, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import DOMPurify from "dompurify";
-import { marked } from "marked";
 import type { Route } from "./+types/encyclopedia.$slug";
 import {
   getEncyclopediaArticle,
@@ -38,6 +36,8 @@ import {
 } from "../application/i18n/locales";
 import { getFixedT } from "../application/i18n/i18n-instance";
 import { useLocalePath } from "../application/i18n/use-locale";
+import { markdownToSafeHtml } from "../application/utils/markdown-html";
+import { env } from "../infrastructure/config/env";
 import { displayImageUrl } from "../presentation/utils/display-image-url";
 import {
   AnalyticsEvents,
@@ -50,6 +50,9 @@ export function meta({ params, loaderData }: Route.MetaArgs) {
   const t = getFixedT(locale);
   const article = loaderData;
   if (!article) return [];
+  const cover = article.cover_url
+    ? displayImageUrl(article.cover_url, { width: 1200 })
+    : undefined;
   return [
     ...buildMetaTags({
       title: `${article.title} - ${t("encyclopedia_heading")}`,
@@ -59,8 +62,12 @@ export function meta({ params, loaderData }: Route.MetaArgs) {
         `/ensiklopedia/${encodeURIComponent(article.slug)}`,
       ),
       locale,
+      image: cover,
+      imageAlt: article.title,
+      imageWidth: cover ? 1200 : undefined,
+      type: "article",
     }),
-    ...(loaderData
+    ...(env.isProd
       ? [
           {
             "script:ld+json": buildEncyclopediaArticleJsonLd(
@@ -104,11 +111,9 @@ export default function EncyclopediaDetailPage() {
     recordSlugViewOnce(SLUG_VIEW_PREFIX.article, article.slug, sendArticleView);
   }, [article.slug]);
 
-  const renderMarkdown = (md: string) => {
-    if (!md) return { __html: "" };
-    const html = marked.parse(md) as string;
-    return { __html: DOMPurify.sanitize(html) };
-  };
+  const renderMarkdown = (md: string) => ({
+    __html: markdownToSafeHtml(md),
+  });
 
   return (
     <Container size="md" py="xl">

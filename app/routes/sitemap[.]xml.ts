@@ -9,6 +9,7 @@ import { fetchEvents } from "../domain/events";
 import { fetchPlaces } from "../domain/places";
 import { fetchUsahas } from "../domain/usaha";
 import { fetchEncyclopediaArticles } from "../domain/encyclopedia";
+import { fetchLayanan } from "../domain/layanan";
 import { env } from "../infrastructure/config/env";
 /**
  * Cadangan bila objek R2 belum ada. Anggaran subrequest Worker (paket
@@ -35,20 +36,39 @@ export async function loader() {
         nextCursor: res.meta?.next_cursor ?? null,
       };
     }, MAX_PAGES);
-    const [cuisines, places, events, usahas, encyclopedia] = await Promise.all([
-      fetchCuisines(),
-      fetchPlaces(),
-      fetchEvents(),
-      fetchUsahas(),
-      fetchEncyclopediaArticles(),
-    ]);
+    const [cuisines, places, events, usahas, encyclopedia, layanan] =
+      await Promise.all([
+        fetchCuisines(),
+        fetchPlaces(),
+        fetchEvents(),
+        fetchUsahas(),
+        fetchEncyclopediaArticles(),
+        fetchLayanan(),
+      ]);
     const items = buildSitemapItems({
       words,
       wisataSlugs: places?.map((place) => place.slug) ?? [],
       kulinerSlugs: cuisines?.map((cuisine) => cuisine.slug) ?? [],
-      acaraSlugs: events?.map((event) => event.slug) ?? [],
-      usahaSlugs: usahas?.map((usaha) => usaha.slug) ?? [],
-      encyclopediaSlugs: encyclopedia?.map((item) => item.slug) ?? [],
+      acaraSlugs:
+        events?.map((event) => ({
+          slug: event.slug,
+          updatedAt: event.updatedAt,
+        })) ?? [],
+      usahaSlugs:
+        usahas?.map((usaha) => ({
+          slug: usaha.slug,
+          updatedAt: usaha.updatedAt,
+        })) ?? [],
+      encyclopediaSlugs:
+        encyclopedia?.map((item) => ({
+          slug: item.slug,
+          updatedAt: item.updated_at,
+        })) ?? [],
+      layananSlugs:
+        layanan?.map((item) => ({
+          slug: item.slug,
+          updatedAt: item.updatedAt,
+        })) ?? [],
     });
     return new Response(buildUrlsetXml(env.appUrl, items), {
       headers: {
