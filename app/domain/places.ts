@@ -7,6 +7,7 @@ import { apiClient, AppError } from '@/infrastructure/api/api-client';
 export {
   mapPlace,
   placeCover,
+  PLACE_COVER_PLACEHOLDER,
   placeCategoryLabel,
   placeLabel,
   placeTypeLabels,

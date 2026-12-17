@@ -162,6 +162,10 @@ export function placeCover(p: Place): PlaceImage | null {
   return p.images.find((i) => i.isMain) ?? p.images[0] ?? null;
 }
 
+/** Cover fallback UI saat tempat belum punya foto (web#132). */
+export const PLACE_COVER_PLACEHOLDER =
+  'https://cdn.jsdelivr.net/gh/sambasku/images@main/assets/places/placeholder.webp';
+
 export const placeTypeLabels: Record<PlaceType, string> = {
   sejarah: 'Sejarah',
   alam: 'Alam',

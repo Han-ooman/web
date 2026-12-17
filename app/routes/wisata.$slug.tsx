@@ -27,6 +27,7 @@ import { useLocalePath } from '@/application/i18n/use-locale';
 import {
   fetchPlaceBySlug,
   fetchPlaceImages,
+  PLACE_COVER_PLACEHOLDER,
   placeCategoryLabel,
   placeCover,
   placeTypeLabels as PLACE_TYPE_LABELS,
@@ -255,6 +256,18 @@ export default function PlaceSharePage() {
     : 0;
   const openAria = t('imageLightbox_openAria');
 
+  const heroSrc = displayImageUrl(cover?.url ?? PLACE_COVER_PLACEHOLDER, {
+    width: 960,
+  });
+  const heroImage = (
+    <Image
+      src={heroSrc}
+      alt={place.name}
+      style={{ aspectRatio: '16 / 10' }}
+      fit="cover"
+    />
+  );
+
   return (
     <Container size="md" px={0} pb={32}>
       {cover ? (
@@ -262,15 +275,10 @@ export default function PlaceSharePage() {
           label={openAria}
           onOpen={() => lightbox.open(lightboxItems, coverLightboxIndex)}
         >
-          <Image
-            src={displayImageUrl(cover.url, { width: 960 })}
-            alt={place.name}
-            style={{ aspectRatio: '16 / 10' }}
-            fit="cover"
-          />
+          {heroImage}
         </LightboxTrigger>
       ) : (
-        <Box bg="gray.2" style={{ aspectRatio: '16 / 10' }} />
+        heroImage
       )}
 
       <Stack gap={0} px="md">
