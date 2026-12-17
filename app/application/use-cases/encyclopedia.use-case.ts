@@ -5,9 +5,9 @@ import {
 import { parseContentRelatedList } from "@/domain/content-related-link";
 import type {
   ArticleDetailResponse,
-  EncyclopediaCategory,
-  EncyclopediaTag,
   ListArticlesResponse,
+  ListCategoriesResponse,
+  ListTagsResponse,
   MyContributionItem,
   SubmitContributionPayload,
   SubmitContributionResponse,
@@ -79,8 +79,8 @@ export async function searchEncyclopediaArticles(
 
 export async function listEncyclopediaCategories(
   signal?: AbortSignal,
-): Promise<UnwrappedResult<EncyclopediaCategory[]>> {
-  const res = await apiClient<EncyclopediaCategory[]>(
+): Promise<UnwrappedResult<ListCategoriesResponse>> {
+  const res = await apiClient<ListCategoriesResponse>(
     `/encyclopedia/categories`,
     { signal },
   );
@@ -89,12 +89,12 @@ export async function listEncyclopediaCategories(
 
 export async function listEncyclopediaTags(
   params: { q?: string; limit?: number; signal?: AbortSignal } = {},
-): Promise<UnwrappedResult<EncyclopediaTag[]>> {
+): Promise<UnwrappedResult<ListTagsResponse>> {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.limit) query.set("limit", String(params.limit));
   const qs = query.toString();
-  return apiClient<EncyclopediaTag[]>(
+  return apiClient<ListTagsResponse>(
     `/encyclopedia/tags${qs ? `?${qs}` : ""}`,
     {
       signal: params.signal,

@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "app/presentation/components/word/word-of-the-day-card.tsx": {
-    "mtime": 1797507335.825037,
-    "seen": 1797507428.735732,
-    "ast_hash": "51988c46731eb6810cfdf71c3e49456d",
+    "mtime": 1797515941.4945185,
+    "seen": 1797534806.627855,
+    "ast_hash": "c14c81100be51c2bff0ab470723e78db",
     "semantic_hash": ""
   },
   "app/presentation/components/word/word-of-the-day-section.tsx": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "app/application/use-cases/encyclopedia.use-case.ts": {
-    "mtime": 1797214598.717348,
-    "seen": 1797507428.7356749,
-    "ast_hash": "e2fc0d5f7bbffd255b67775f6ec1978d",
+    "mtime": 1797534725.5929508,
+    "seen": 1797534806.627794,
+    "ast_hash": "aea7b73db79ef1c418a482ccff48d427",
     "semantic_hash": ""
   },
   "app/domain/encyclopedia.ts": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "app/routes/encyclopedia.tsx": {
-    "mtime": 1797498739.4424407,
-    "seen": 1797507428.735749,
-    "ast_hash": "870cfd62d99d26b4804dceac57a5a10b",
+    "mtime": 1797534725.6208014,
+    "seen": 1797534806.627872,
+    "ast_hash": "fc7e3b7960d884302fbc3298906838ca",
     "semantic_hash": ""
   },
   "app/routes/encyclopedia.usulan.tsx": {

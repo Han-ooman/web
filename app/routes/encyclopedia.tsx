@@ -103,7 +103,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         next_cursor: null,
         has_more: false,
       },
-      categories: categoriesRes.data ?? [],
+      categories: categoriesRes.data?.items ?? [],
     };
   } catch {
     return {
