@@ -1,19 +1,15 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   Anchor,
   Badge,
-  Box,
   Button,
   Card,
   Group,
-  Image,
   Stack,
   Text,
   Title,
 } from '@mantine/core';
 import { Sparkles, ArrowRight, BookOpen } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { WordTypeBadge } from './word-type-badge';
 import { formatDateId } from '@/application/utils/formatters';
 import { useLocalePath } from '@/application/i18n/use-locale';
@@ -23,29 +19,9 @@ import {
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
 
-const MASCOT_SRC = '/paksamku-maskot-pakaian-adat-melayu.webp';
-/** Samakan dengan CSS: tampil hanya di atas Mantine md (62em). */
-const DESKTOP_MQ = '(min-width: 62.0625em)';
-
-function useDesktopMascot() {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia(DESKTOP_MQ);
-    const sync = () => setShow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  return show;
-}
-
 export function WordOfTheDayCard({ wordOfDay }: { wordOfDay: WordOfTheDay }) {
   const word = wordOfDay.word;
   const lp = useLocalePath();
-  const { t } = useTranslation();
-  const showMascot = useDesktopMascot();
   if (!word) return null;
 
   const firstMeaning = word.meanings[0];
@@ -55,20 +31,7 @@ export function WordOfTheDayCard({ wordOfDay }: { wordOfDay: WordOfTheDay }) {
   };
 
   return (
-    <Box className="wotd-card-wrap">
-      {showMascot && (
-        <Image
-          className="wotd-mascot"
-          src={MASCOT_SRC}
-          alt={t('home_wotdMascotAlt')}
-          w="auto"
-          fit="contain"
-          decoding="async"
-          loading="lazy"
-          fetchPriority="low"
-        />
-      )}
-      <Card withBorder padding="lg" radius="md" className="wotd-card">
+    <Card withBorder padding="lg" radius="lg" className="wotd-card">
         <Stack gap="md">
           <Group justify="space-between" gap="sm" wrap="wrap">
             <Group gap="xs">
@@ -147,6 +110,5 @@ export function WordOfTheDayCard({ wordOfDay }: { wordOfDay: WordOfTheDay }) {
           </Button>
         </Stack>
       </Card>
-    </Box>
   );
 }

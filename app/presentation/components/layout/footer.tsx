@@ -24,7 +24,7 @@ export function Footer() {
   ];
 
   return (
-    <Container size="md" py="md" component="footer">
+    <Container size="lg" py="md" component="footer">
       <Stack gap="sm" align="center">
         <Anchor
           component={Link}

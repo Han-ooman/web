@@ -3,6 +3,7 @@ import {
   ActionIcon,
   Anchor,
   Badge,
+  Box,
   Button,
   Card,
   Container,
@@ -11,11 +12,24 @@ import {
   Group,
   Image,
   Paper,
+  SimpleGrid,
   Stack,
   Text,
+  ThemeIcon,
   Title,
 } from '@mantine/core';
-import { Sparkles, PlusCircle, MessagesSquare } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Code2,
+  Compass,
+  HelpCircle,
+  MapPin,
+  MessagesSquare,
+  PlusCircle,
+  Sparkles,
+  Utensils,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/home';
 import {
@@ -64,91 +78,176 @@ const WHATSAPP_GROUP_URL = withSambaskuUtm(
   'https://chat.whatsapp.com/Kw64lxFEGXfK5gw6T6GEoN?mode=gi_t',
 );
 
+const HUB_META: Record<
+  string,
+  { icon: typeof Compass; color: string }
+> = {
+  '/eksplorasi': { icon: Compass, color: 'blue' },
+  '/words': { icon: BookOpen, color: 'teal' },
+  '/wisata': { icon: MapPin, color: 'orange' },
+  '/kuliner': { icon: Utensils, color: 'red' },
+  '/faq': { icon: HelpCircle, color: 'violet' },
+  '/api-publik': { icon: Code2, color: 'indigo' },
+};
+
 export default function Home() {
   const { t } = useTranslation();
   const lp = useLocalePath();
 
   return (
-    <Container size="md" py={44}>
-      <Stack gap={44}>
-        <Stack align="center" gap="md" maw={640} mx="auto">
-          <Badge
-            variant="light"
-            color="yellow"
-            leftSection={<Sparkles size={13} />}
-            size="sm"
+    <Container size="lg" py="xl">
+      <Stack gap="xl">
+        <Box className="home-hero-banner" p={{ base: 'lg', sm: 'xl' }}>
+          <Flex
+            direction={{ base: 'column', md: 'row' }}
+            align={{ base: 'stretch', md: 'center' }}
+            justify="space-between"
+            gap="xl"
           >
-            {t('home_badge')}
-          </Badge>
+            <Stack gap="md" style={{ flex: 1 }} maw={620}>
+              <Badge
+                variant="light"
+                color="yellow"
+                leftSection={<Sparkles size={13} />}
+                size="sm"
+                w="fit-content"
+              >
+                {t('home_badge')}
+              </Badge>
 
-          <Title order={1} ta="center" fw={800}>
-            {t('home_title')}
-          </Title>
+              <Title order={1} fw={800}>
+                {t('home_title')}
+              </Title>
 
-          <Text c="dimmed" size="lg" ta="center" maw={560}>
-            {t('home_subtitle')}
-          </Text>
+              <Text c="dimmed" size="md" maw={540}>
+                {t('home_subtitle')}
+              </Text>
 
-          <SearchBar autoFocus />
+              <SearchBar autoFocus />
 
-          <Button
-            component={Link}
-            to={lp('/kontribusi', '?from=home_hero')}
-            variant="light"
-            size="sm"
-            leftSection={<PlusCircle size={16} />}
-          >
-            {t('home_ctaButton')}
-          </Button>
-        </Stack>
+              <Group gap="sm">
+                <Button
+                  component={Link}
+                  to={lp('/kontribusi', '?from=home_hero')}
+                  radius="xl"
+                  size="sm"
+                  leftSection={<PlusCircle size={16} />}
+                >
+                  {t('home_ctaButton')}
+                </Button>
+                <Button
+                  component={Link}
+                  to={lp('/eksplorasi')}
+                  variant="light"
+                  radius="xl"
+                  size="sm"
+                  rightSection={<ArrowRight size={15} />}
+                >
+                  {t('explore_heading')}
+                </Button>
+              </Group>
+            </Stack>
+
+            <Box
+              visibleFrom="md"
+              className="home-hero-mascot-wrap"
+              style={{ flexShrink: 0 }}
+            >
+              <Image
+                src="/mascot-sambasku.png"
+                alt={t('common_brand')}
+                h={320}
+                w="auto"
+                fit="contain"
+                decoding="async"
+                style={{ position: 'relative', zIndex: 1 }}
+              />
+              <Box className="home-hero-mascot-shadow" aria-hidden />
+            </Box>
+          </Flex>
+        </Box>
 
         <Stack gap="sm">
-          <Title order={2} size="h5" c="dimmed" tt="uppercase" fw={600} ta="center">
-            {t('home_hubsHeading')}
-          </Title>
-          <Group gap="xs" justify="center">
-            {HOME_NAV_HUBS.map((hub) => (
-              <Button
-                key={hub.bare}
-                component={Link}
-                to={lp(hub.bare)}
-                variant="light"
-                size="compact-sm"
-              >
-                {t(hub.labelKey)}
-              </Button>
-            ))}
+          <Group justify="space-between" align="center">
+            <Title order={2} size="h5" fw={700}>
+              {t('home_hubsHeading')}
+            </Title>
+            <Anchor component={Link} to={lp('/eksplorasi')} size="xs" fw={600}>
+              {t('explore_heading')}
+            </Anchor>
           </Group>
+          <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="md">
+            {HOME_NAV_HUBS.map((hub) => {
+              const meta = HUB_META[hub.bare] ?? {
+                icon: Compass,
+                color: 'blue',
+              };
+              const Icon = meta.icon;
+              return (
+                <Card
+                  key={hub.bare}
+                  component={Link}
+                  to={lp(hub.bare)}
+                  withBorder
+                  radius="lg"
+                  padding="md"
+                  className="home-hub-card"
+                >
+                  <Group justify="space-between" wrap="nowrap">
+                    <Group gap="sm" wrap="nowrap">
+                      <ThemeIcon
+                        variant="light"
+                        color={meta.color}
+                        size="lg"
+                        radius="md"
+                      >
+                        <Icon size={18} />
+                      </ThemeIcon>
+                      <Text size="sm" fw={600} lineClamp={1}>
+                        {t(hub.labelKey)}
+                      </Text>
+                    </Group>
+                    <ArrowRight
+                      size={15}
+                      style={{ color: 'var(--mantine-color-dimmed)', flexShrink: 0 }}
+                    />
+                  </Group>
+                </Card>
+              );
+            })}
+          </SimpleGrid>
         </Stack>
 
         <WordOfTheDaySection />
 
-        <Stack gap="sm">
-          <Group justify="space-between">
-            <Title order={2} size="h5" c="dimmed" tt="uppercase" fw={600}>
-              {t('home_azHeading')}
-            </Title>
-            <Anchor component={Link} to={lp('/words')} size="xs" c="dimmed" py={4}>
-              {t('home_viewAllWords')}
-            </Anchor>
-          </Group>
+        <Card withBorder radius="lg" padding="lg">
+          <Stack gap="md">
+            <Group justify="space-between">
+              <Title order={2} size="h5" fw={700}>
+                {t('home_azHeading')}
+              </Title>
+              <Anchor component={Link} to={lp('/words')} size="xs" fw={600} py={4}>
+                {t('home_viewAllWords')}
+              </Anchor>
+            </Group>
 
-          <Group gap="xs" justify="center">
-            {ALPHABETS.map((letter) => (
-              <ActionIcon
-                key={letter}
-                component={Link}
-                to={lp(`/huruf/${letter.toLowerCase()}`)}
-                variant="default"
-                size="input-lg"
-                radius="sm"
-                fw={500}
-              >
-                {letter}
-              </ActionIcon>
-            ))}
-          </Group>
-        </Stack>
+            <Group gap="xs" justify="center">
+              {ALPHABETS.map((letter) => (
+                <ActionIcon
+                  key={letter}
+                  component={Link}
+                  to={lp(`/huruf/${letter.toLowerCase()}`)}
+                  variant="light"
+                  size="input-md"
+                  radius="md"
+                  fw={600}
+                >
+                  {letter}
+                </ActionIcon>
+              ))}
+            </Group>
+          </Stack>
+        </Card>
 
         <Stack gap="sm">
           <Title order={2} size="h5" c="dimmed" tt="uppercase" fw={600}>

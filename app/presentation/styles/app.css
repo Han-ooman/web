@@ -191,3 +191,111 @@ body {
     display: none;
   }
 }
+
+/* Dashboard-style AppShell (light & dark theme tetap mengikuti Mantine). */
+.app-shell-canvas {
+  background-color: #f4f7fb;
+  min-height: 100vh;
+}
+
+:root[data-mantine-color-scheme='dark'] .app-shell-canvas {
+  background-color: #141517;
+}
+
+.app-sidebar {
+  background-color: var(--mantine-color-body);
+  border-inline-end: 1px solid var(--mantine-color-default-border);
+}
+
+.app-topbar {
+  background-color: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.app-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.app-nav-item:hover {
+  background-color: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+.app-nav-item[data-active='true'] {
+  background-color: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+  font-weight: 600;
+}
+
+.home-hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid #d7e7fb;
+  background: linear-gradient(135deg, #e5f1ff 0%, #f3f8ff 55%, #ffffff 100%);
+}
+
+:root[data-mantine-color-scheme='dark'] .home-hero-banner {
+  border-color: var(--mantine-color-dark-4);
+  background: linear-gradient(
+    135deg,
+    rgba(34, 139, 230, 0.16) 0%,
+    rgba(26, 27, 30, 0.95) 65%,
+    var(--mantine-color-dark-7) 100%
+  );
+}
+
+.home-hub-card {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  text-decoration: none;
+}
+
+.home-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mantine-color-blue-4);
+}
+
+.home-hero-mascot-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.home-hero-mascot-shadow {
+  position: absolute;
+  left: 61.6%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(15, 23, 42, 0.36) 0%,
+    rgba(15, 23, 42, 0.16) 52%,
+    transparent 78%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-mantine-color-scheme='dark'] .home-hero-mascot-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.25) 50%,
+    transparent 75%
+  );
+}

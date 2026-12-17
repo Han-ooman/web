@@ -61,16 +61,16 @@ export default function LocaleLayout() {
       <a className="skip-link" href="#main">
         {i18n.t('a11y_skipToContent')}
       </a>
-      <AppShell header={{ height: 60 }} padding={0}>
+      <AppShell header={{ height: 64 }} padding={0} withBorder={false}>
         <AppShell.Header>
           <Header />
         </AppShell.Header>
         <RouteProgressBar />
-        <AppShell.Main id="main" tabIndex={-1}>
+        <AppShell.Main id="main" tabIndex={-1} className="app-shell-canvas">
           <Outlet />
+          <Footer />
         </AppShell.Main>
       </AppShell>
-      <Footer />
     </I18nextProvider>
   );
 }
