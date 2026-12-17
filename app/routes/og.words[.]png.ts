@@ -4,6 +4,10 @@ import { getWordByLemma } from '../application/use-cases/word.use-case';
 import { env } from '../infrastructure/config/env';
 import { LOGO_DATA_URL } from '../application/utils/og-card-logo';
 import { clampLemma, clampText, isValidLemma } from '../application/utils/og-card-text';
+import {
+  OG_FALLBACK_PNG,
+  ogPngResponse,
+} from '../application/utils/og-fallback-png';
 
 /**
  * Kartu OG dinamis per kata: /og/words/{lemma} (Content-Type image/png).
@@ -99,22 +103,16 @@ export async function loader({ params }: Route.LoaderArgs) {
   // Buffer ke Uint8Array, jangan kembalikan stream-nya: pipeline worker
   // (clone + re-wrap body) memutus stream lazy buatan ImageResponse
   // sehingga body sampai kosong (terverifikasi lokal wrangler dev).
-  let pngBuffer: ArrayBuffer;
   try {
     const png = new ImageResponse(buildCardHtml(word.lemma, definition), {
       width: 1200,
       height: 630,
     });
-    pngBuffer = await png.arrayBuffer();
+    return ogPngResponse(await png.arrayBuffer());
   } catch (err) {
-    console.error('[og] gagal render kartu', err);
-    throw new Response('Not Found', { status: 404 });
+    // Soft fail → PNG brand statis (200). exceededCpu isolate-kill tidak
+    // tertangkap di sini; logo kecil + cache edge kurangi risiko itu (#131).
+    console.error('[og] gagal render kartu, pakai fallback', err);
+    return ogPngResponse(OG_FALLBACK_PNG);
   }
-  return new Response(pngBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=86400',
-    },
-  });
 }

@@ -7,6 +7,10 @@ import {
   OG_CARD_WIDTH,
 } from '../application/utils/og-image-meta';
 import { clampText } from '../application/utils/og-card-text';
+import {
+  OG_FALLBACK_PNG,
+  ogPngResponse,
+} from '../application/utils/og-fallback-png';
 
 /**
  * Kartu OG beranda: /og/home (Content-Type image/png), 1200x630.
@@ -51,22 +55,14 @@ export async function loader(_args: Route.LoaderArgs) {
     throw new Response('Not Found', { status: 404 });
   }
 
-  let pngBuffer: ArrayBuffer;
   try {
     const png = new ImageResponse(buildHomeCardHtml(), {
       width: OG_CARD_WIDTH,
       height: OG_CARD_HEIGHT,
     });
-    pngBuffer = await png.arrayBuffer();
+    return ogPngResponse(await png.arrayBuffer());
   } catch (err) {
-    console.error('[og] gagal render kartu beranda', err);
-    throw new Response('Not Found', { status: 404 });
+    console.error('[og] gagal render kartu beranda, pakai fallback', err);
+    return ogPngResponse(OG_FALLBACK_PNG);
   }
-  return new Response(pngBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': 'image/png',
-      'Cache-Control': 'public, max-age=86400',
-    },
-  });
 }
