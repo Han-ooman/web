@@ -180,6 +180,21 @@ export const placeTypeLabels: Record<PlaceType, string> = {
 export const placeCategoryLabel = (category: string): string =>
   category === 'kuliner' ? 'Kuliner' : category === 'budaya' ? 'Budaya' : 'Wisata';
 
+/**
+ * Label type untuk badge detail kedua, atau null bila tidak perlu ditampilkan.
+ * Kuliner tidak punya type chip; label yang sama dengan kategori (mis. budaya|budaya) dihilangkan.
+ */
+export const placeDetailTypeBadgeLabel = (
+  category: string,
+  type: PlaceType | null,
+): string | null => {
+  if (category === 'kuliner' || type === null) return null;
+  const typeLabel = placeTypeLabels[type];
+  if (!typeLabel) return null;
+  if (typeLabel === placeCategoryLabel(category)) return null;
+  return typeLabel;
+};
+
 /** Label singkat untuk list/kartu: type wisata, atau kategori. */
 export const placeLabel = (p: { category: string; type: PlaceType | null }): string =>
   p.category === 'kuliner'

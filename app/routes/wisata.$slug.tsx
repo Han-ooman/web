@@ -30,7 +30,7 @@ import {
   PLACE_COVER_PLACEHOLDER,
   placeCategoryLabel,
   placeCover,
-  placeTypeLabels as PLACE_TYPE_LABELS,
+  placeDetailTypeBadgeLabel,
   sendPlaceView,
   type Place,
   type PlaceImage,
@@ -248,6 +248,7 @@ export default function PlaceSharePage() {
     place.hours ? { icon: Clock, value: place.hours, caption: 'Jam buka' } : null,
     place.contact ? { icon: Phone, value: place.contact, caption: 'Kontak' } : null,
   ].filter((i) => i !== null);
+  const typeBadge = placeDetailTypeBadgeLabel(place.category, place.type);
   const coverLightboxIndex = cover
     ? Math.max(
         0,
@@ -308,11 +309,11 @@ export default function PlaceSharePage() {
           <Badge variant="light" color="gray">
             {placeCategoryLabel(place.category)}
           </Badge>
-          {place.category !== 'kuliner' && place.type && (
+          {typeBadge ? (
             <Badge variant="light" color="gray">
-              {PLACE_TYPE_LABELS[place.type]}
+              {typeBadge}
             </Badge>
-          )}
+          ) : null}
         </Group>
 
         {info.length > 0 ? (

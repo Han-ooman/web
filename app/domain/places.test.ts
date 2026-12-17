@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   mapPlace,
   placeCategoryLabel,
+  placeDetailTypeBadgeLabel,
   placeLabel,
   placeTypeLabels,
 } from './places-parse.ts';
@@ -13,6 +14,19 @@ test('placeCategoryLabel: wisata/kuliner/budaya tanpa type', () => {
   assert.equal(placeCategoryLabel('kuliner'), 'Kuliner');
   assert.equal(placeCategoryLabel('budaya'), 'Budaya');
   assert.equal(placeCategoryLabel('lain'), 'Wisata');
+});
+
+test('placeDetailTypeBadgeLabel: wisata + type tampil', () => {
+  assert.equal(placeDetailTypeBadgeLabel('wisata', 'sejarah'), 'Sejarah');
+});
+
+test('placeDetailTypeBadgeLabel: budaya + budaya disembunyikan (label sama)', () => {
+  assert.equal(placeDetailTypeBadgeLabel('budaya', 'budaya'), null);
+});
+
+test('placeDetailTypeBadgeLabel: kuliner atau type null → null', () => {
+  assert.equal(placeDetailTypeBadgeLabel('kuliner', 'sejarah'), null);
+  assert.equal(placeDetailTypeBadgeLabel('wisata', null), null);
 });
 
 test('placeLabel: kuliner selalu Kuliner walau type terisi', () => {

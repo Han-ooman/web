@@ -9,6 +9,7 @@ export {
   placeCover,
   PLACE_COVER_PLACEHOLDER,
   placeCategoryLabel,
+  placeDetailTypeBadgeLabel,
   placeLabel,
   placeTypeLabels,
   type Place,
