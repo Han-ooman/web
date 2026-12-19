@@ -164,6 +164,10 @@ export function PlaceMap({
 
     const timer = setTimeout(() => {
       const controller = new AbortController();
+      // Batalkan pencarian sebelumnya SEBELUM menimpa ref: tanpa ini, fetch
+      // lama yang lebih lambat tetap jalan dan hasilnya menimpa hasil
+      // pencarian baru (stale-result race).
+      abortRef.current?.abort();
       abortRef.current = controller;
       setSearching(true);
       setHint(null);
@@ -189,7 +193,12 @@ export function PlaceMap({
           setHint('Peta tidak bisa mencari sekarang. Isi kecamatan dan desa saja.');
         });
     }, 600);
-    return () => clearTimeout(timer);
+    // Query berganti atau komponen unmount: hentikan timer DAN pencarian
+    // yang sedang jalan (setState setelah unmount + jawaban basi).
+    return () => {
+      clearTimeout(timer);
+      abortRef.current?.abort();
+    };
   }, [query]);
 
   const pick = (hit: NominatimHit) => {

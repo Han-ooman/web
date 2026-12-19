@@ -96,8 +96,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     const article = await getEncyclopediaArticle(slug, request.signal);
     if (!article.data) throw new Response("Not Found", { status: 404 });
     return article.data;
-  } catch {
-    throw new Response("Not Found", { status: 404 });
+  } catch (error) {
+    // Pola acara.$slug: 404 cuma untuk artikel yang memang tidak ada; error
+    // infra (timeout, API mati, bug kode) harus 503 - kalau semuanya 404,
+    // crawler mencabut artikel valid saat gangguan API (deindex).
+    if (error instanceof Response) throw error;
+    if ((error as { statusCode?: number }).statusCode === 404) {
+      throw new Response("Not Found", { status: 404 });
+    }
+    throw new Response("Gagal memuat artikel ensiklopedia", { status: 503 });
   }
 }
 

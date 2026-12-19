@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Anchor, Button, Group, Text } from '@mantine/core';
 import { Smartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,17 +20,16 @@ export function OpenInAppBar({ entity, slug }: OpenInAppBarProps) {
   const appPath = sambaskuAppPathForPublicEntity(entity, slug);
   const deepLink = sambaskuAppDeepLink(appPath);
 
-  const visible = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return shouldShowOpenInAppBar(navigator.userAgent);
+  // userAgent cuma dibaca SETELAH mount: server melihat UA 'Cloudflare-Workers'
+  // sedangkan klien mobile melihat UA asli. Membacanya saat render membuat
+  // markup server vs klien beda (hydration mismatch, React 19).
+  const [ua, setUa] = useState<string | null>(null);
+  useEffect(() => {
+    setUa(navigator.userAgent);
   }, []);
-
-  const inAppBrowser = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return isInAppBrowserUserAgent(navigator.userAgent);
-  }, []);
-
-  if (!visible) return null;
+  if (ua === null) return null;
+  if (!shouldShowOpenInAppBar(ua)) return null;
+  const inAppBrowser = isInAppBrowserUserAgent(ua);
 
   return (
     <Alert

@@ -16,6 +16,7 @@ import {
   SLUG_VIEW_PREFIX,
 } from '@/domain/slug-view-beacon';
 import { withSambaskuUtm } from '@/presentation/utils/external-link';
+import { safeExternalUrl } from '@/presentation/utils/safe-external-url';
 import {
   AnalyticsEvents,
   trackEvent,
@@ -83,11 +84,13 @@ export default function LayananDetailPage() {
     recordSlugViewOnce(SLUG_VIEW_PREFIX.layanan, item.slug, sendLayananView);
   }, [item.slug]);
 
-  const map = item.mapsUrl
-    ? withSambaskuUtm(item.mapsUrl)
-    : item.lat != null && item.lng != null
+  // HR-01: mapsUrl dari API divalidasi https dulu (javascript:/http tidak
+  // jadi link); fallback dibangun sendiri dari koordinat, langsung aman.
+  const map =
+    safeExternalUrl(item.mapsUrl) ??
+    (item.lat != null && item.lng != null
       ? withSambaskuUtm(`https://www.google.com/maps?q=${item.lat},${item.lng}`)
-      : null;
+      : null);
 
   return (
     <Container size="sm" py="xl">

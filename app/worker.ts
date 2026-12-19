@@ -2,8 +2,10 @@ import { createRequestHandler } from 'react-router';
 import { env } from './infrastructure/config/env';
 import { SITEMAP_OBJECT_KEY } from './application/utils/sitemap-items';
 import {
+  BackgroundRefreshGate,
   SITEMAP_STALE_RETRY_S,
   STALE_MAX_S,
+  SWR_RETRY_S,
   cacheKeyRequest,
   cacheTtlSeconds,
   canonicalCachePath,
@@ -40,6 +42,11 @@ const SECURITY_HEADERS = buildSecurityHeaders({
 
 // @cloudflare/workers-types versi ini tidak mengetikkan caches.default
 const edgeCache: Cache = (caches as unknown as { default: Cache }).default;
+
+/// Single-flight render latar (SWR + rebuild sitemap/RSS kedaluwarsa): N
+/// request konkuren untuk satu kunci hanya memicu satu render. Per-isolate -
+/// lihat BackgroundRefreshGate di cache-policy.ts.
+const backgroundGate = new BackgroundRefreshGate(SWR_RETRY_S);
 
 function withSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
@@ -118,7 +125,13 @@ function forHead(request: Request, response: Response): Response {
 /// sehari, deploy berikutnya membuat semua <script src="/assets/*"> 404.
 function forBrowser(response: Response, cacheStatus: string): Response {
   const headers = new Headers(response.headers);
-  headers.set('Cache-Control', 'no-cache');
+  // Jangan timpa `no-store` dari route (oauth.github: kode/token sekali
+  // pakai, dan error 503 sitemap/RSS/llms-full): `no-cache` cuma mewajibkan
+  // revalidasi, sedangkan `no-store` melarang penyimpanan total.
+  const cc = (headers.get('Cache-Control') ?? '')
+    .split(',')
+    .map((part) => part.trim().toLowerCase());
+  if (!cc.includes('no-store')) headers.set('Cache-Control', 'no-cache');
   // Header internal entry cache tidak boleh bocor ke klien (pentest W-08).
   headers.delete('x-cached-at');
   headers.delete('x-cache-ttl');
@@ -234,7 +247,12 @@ export default {
       // Path ikut dikanonikalkan di Location supaya klien tidak menyimpan
       // bookmark dengan slash ganda / trailing slash.
       inboundUrl.pathname = canonicalCachePath(inboundUrl.pathname);
-      return Response.redirect(inboundUrl.toString(), 301);
+      // Redirect juga harus membawa header keamanan (HSTS, XCTO, CSP) -
+      // sebelumnya cuma respons render yang dibungkus withSecurityHeaders.
+      return withSecurityHeaders(
+        Response.redirect(inboundUrl.toString(), 301),
+        inboundUrl.pathname,
+      );
     }
 
     // Samakan path dengan kunci cache sebelum lookup/render (BH-04): tanpa ini
@@ -260,20 +278,37 @@ export default {
       if (ageS >= ttlS) {
         if (serveLastGood(pathname, cached.status)) {
           const forClient = cached.clone();
-          ctx.waitUntil(
-            refreshExpiredSitemap(canonical, ctx, versionId, cached, env.SITEMAP),
-          );
+          if (backgroundGate.start(key.url)) {
+            ctx.waitUntil(
+              refreshExpiredSitemap(
+                canonical,
+                ctx,
+                versionId,
+                cached,
+                env.SITEMAP,
+              ).finally(() => backgroundGate.done(key.url, true)),
+            );
+          }
           return forHead(canonical, forBrowser(forClient, 'stale'));
         }
         const response = await renderAndCache(canonical, ctx, versionId, env.SITEMAP);
         return forHead(canonical, forBrowser(response, 'miss'));
       }
       const freshS = Math.min(freshSeconds(pathname), ttlS);
-      if (ageS > freshS) {
+      if (ageS > freshS && backgroundGate.start(key.url)) {
         ctx.waitUntil(
-          renderAndCache(canonical, ctx, versionId, env.SITEMAP).then(async (response) => {
-            await response.body?.cancel();
-          }),
+          renderAndCache(canonical, ctx, versionId, env.SITEMAP)
+            .then(async (response) => {
+              backgroundGate.done(
+                key.url,
+                cacheTtlSeconds(pathname, response.status) > 0,
+              );
+              await response.body?.cancel();
+            })
+            .catch((err) => {
+              backgroundGate.done(key.url, false);
+              console.error('[cache] gagal menyegarkan entry basi', err);
+            }),
         );
       }
       return forHead(

@@ -12,7 +12,9 @@ import { stripLocalePrefix } from '../application/i18n/locales.ts';
 
 /**
  * Bentuk kanonik pathname untuk kunci cache: satu slash pemisah, tanpa
- * segmen `.`/`..`, tanpa trailing slash (kecuali root).
+ * segmen `.`/`..`, tanpa trailing slash (kecuali root), dan persent-encoding
+ * dinormalkan (RFC 3986 §6.2.2: `%61` = `a`, huruf hex di-uppercase,
+ * karakter non-unreserved di-encode).
  *
  * `new URL()` sudah menyelesaikan `.` dan `..`, tapi TIDAK menyatukan slash
  * ganda dan tidak membuang trailing slash - sehingga `/id/words/x`,
@@ -20,18 +22,59 @@ import { stripLocalePrefix } from '../application/i18n/locales.ts';
  * konten yang identik (pentest BH-04). Tanpa kanonikalisasi ini, penyerang
  * bisa memperbanyak entry cache hanya dengan vary path.
  *
- * Persent-encoding TIDAK di-decode: `%2F` di dalam segmen adalah data,
- * bukan separator, dan decode-otomatis akan mengubah arti path.
+ * Normalisasi persent-encoding menutup varian encoding dari path yang sama
+ * (`/id/words/capal` vs `/id/words/cap%61l` vs `/id/words/%63apal`): tanpa
+ * itu tiap varian = entry cache + render SSR sendiri (cache flooding) dan
+ * hit ratio terpecah. `%2F` TETAP ter-encode: di dalam segmen itu adalah
+ * data, bukan separator, dan decode-otomatis akan mengubah arti path.
  */
+const UNRESERVED_RE = /[A-Za-z0-9\-._~]/;
+
+/// Kanonikalisasi persent-encoding satu segmen (RFC 3986 §6.2.2.2), satu
+/// pass di ruang byte (TextEncoder) supaya karakter non-ASCII mentah
+/// (é) dan triplet multi-byte (%C3%A9) jatuh ke bentuk yang sama:
+/// - `%XX` untuk karakter unreserved didecode (`%61` → `a`, `%2E` → `.`).
+/// - Triplet lain hanya di-uppercase hex-nya (`%2f` → `%2F`, `%2F` tetap
+///   ter-encode: encoded slash adalah data, bukan separator).
+/// - Byte mentah non-unreserved di-encode (`'` → `%27`); `%` literal
+///   (sequence rusak) ikut jadi `%25`.
+function normalizePctSegment(segment: string): string {
+  let out = '';
+  const bytes = new TextEncoder().encode(segment);
+  for (let i = 0; i < bytes.length; i += 1) {
+    const ch = String.fromCharCode(bytes[i]!);
+    if (ch === '%' && i + 2 < bytes.length) {
+      const hex = String.fromCharCode(bytes[i + 1]!, bytes[i + 2]!);
+      if (/^[0-9A-Fa-f]{2}$/.test(hex)) {
+        const code = Number.parseInt(hex, 16);
+        if (UNRESERVED_RE.test(String.fromCharCode(code))) {
+          out += String.fromCharCode(code);
+        } else {
+          out += `%${hex.toUpperCase()}`;
+        }
+        i += 2;
+        continue;
+      }
+    }
+    out += UNRESERVED_RE.test(ch)
+      ? ch
+      : `%${bytes[i]!.toString(16).toUpperCase().padStart(2, '0')}`;
+  }
+  return out;
+}
+
 export function canonicalCachePath(pathname: string): string {
   const out: string[] = [];
   for (const segment of pathname.split('/')) {
-    if (segment === '' || segment === '.') continue;
-    if (segment === '..') {
+    // Normalkan SEBELUM cek dot-segment: `%2E%2E` harus ikut terselesaikan
+    // sebagai `..` (konsisten dengan resolver URL WHATWG).
+    const seg = normalizePctSegment(segment);
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') {
       out.pop();
       continue;
     }
-    out.push(segment);
+    out.push(seg);
   }
   return `/${out.join('/')}`;
 }
@@ -101,6 +144,70 @@ const SITEMAP_FRESH_S = 86400;
 /// Setelah rebuild sitemap gagal, entry basi ini menahan percobaan ulang
 /// supaya tiap hit crawler tidak mengulang puluhan panggilan API.
 export const SITEMAP_STALE_RETRY_S = 600;
+
+/// Render latar (SWR) yang tidak menghasilkan entry baru (mis. loader 500:
+/// `cacheTtlSeconds` = 0) menahan percobaan ulang selama ini. Tanpa ini,
+/// halaman yang render-nya gagal dihajar render + subrequest API penuh di
+/// TIAP request selama sisa jendela stale (hingga 24 jam).
+export const SWR_RETRY_S = 300;
+
+/**
+ * Gerbang single-flight untuk render latar (SWR + rebuild sitemap/RSS yang
+ * kedaluwarsa). N request konkuren untuk satu kunci hanya memicu SATU render;
+ * request lain memakai salinan cache basi yang sama seperti sebelumnya.
+ *
+ * `done(key, false)` = render tidak menghasilkan entry (status tak
+ * ter-cache): kunci ditahan `retryS` sebelum boleh dicoba lagi - pola yang
+ * sama dengan SITEMAP_STALE_RETRY_S, sekarang untuk semua path cacheable.
+ *
+ * State per-isolate (module scope di worker.ts): Workers menjalankan beberapa
+ * isolate per colo, jadi gerbang ini MEMANGKAS amplifikasi sebesar jumlah
+ * isolate, bukan meniadakannya. Dedupe lintas isolate butuh Durable Object -
+ * belum sebanding dengan biayanya untuk halaman kamus.
+ */
+export class BackgroundRefreshGate {
+  readonly #retryMs: number;
+  readonly #inFlight = new Set<string>();
+  readonly #blockedUntil = new Map<string, number>();
+
+  constructor(retryS: number) {
+    this.#retryMs = retryS * 1000;
+  }
+
+  /** true = boleh mulai job untuk kunci ini (belum ada yang berjalan). */
+  start(key: string, nowMs = Date.now()): boolean {
+    if (this.#inFlight.has(key)) return false;
+    const until = this.#blockedUntil.get(key);
+    if (until !== undefined) {
+      if (nowMs < until) return false;
+      this.#blockedUntil.delete(key);
+    }
+    this.#inFlight.add(key);
+    return true;
+  }
+
+  /**
+   * Job selesai. `producedEntry` = render menghasilkan entry cache baru
+   * (ttl > 0) - kunci langsung bebas. false = tahan dulu `retryS`.
+   */
+  done(key: string, producedEntry: boolean, nowMs = Date.now()): void {
+    this.#inFlight.delete(key);
+    if (producedEntry) {
+      this.#blockedUntil.delete(key);
+      return;
+    }
+    this.#blockedUntil.set(key, nowMs + this.#retryMs);
+    this.#prune(nowMs);
+  }
+
+  /// Jaga #blockedUntil tidak tumbuh tanpa batas di isolate berumur panjang.
+  #prune(nowMs: number): void {
+    if (this.#blockedUntil.size < 512) return;
+    for (const [key, until] of this.#blockedUntil) {
+      if (nowMs >= until) this.#blockedUntil.delete(key);
+    }
+  }
+}
 
 /** Ada salinan 200: sajikan meski TTL habis. Rebuild berjalan di belakang. */
 export function serveExpiredSitemap(pathname: string, cachedStatus: number): boolean {
