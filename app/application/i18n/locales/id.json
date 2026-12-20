@@ -539,5 +539,6 @@
   "layanan_map": "Buka peta",
   "event_contributeFieldOptional": "Opsional",
   "event_contributeFieldStartsTime": "Jam mulai",
-  "event_contributeFieldEndsTime": "Jam selesai"
+  "event_contributeFieldEndsTime": "Jam selesai",
+  "locale_sbsCoverageNotice_body": "Kami sedang melengkapi terjemahan antarmuka ke Bahasa Sambas. Selama proses ini, beberapa teks masih ditampilkan dalam Bahasa Indonesia. Kamu bisa mengubah bahasa melalui menu bahasa."
 }

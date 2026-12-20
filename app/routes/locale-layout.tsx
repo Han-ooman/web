@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { data, Outlet, useLoaderData } from 'react-router';
-import { AppShell } from '@mantine/core';
+import { AppShell, Container } from '@mantine/core';
 import { I18nextProvider } from 'react-i18next';
 import type { Route } from './+types/locale-layout';
 import { createI18nInstance } from '@/application/i18n/i18n-instance';
@@ -13,6 +13,7 @@ import {
 import { Header } from '@/presentation/components/layout/header';
 import { Footer } from '@/presentation/components/layout/footer';
 import { RouteProgressBar } from '@/presentation/components/route-progress-bar';
+import { LocaleSbsCoverageNotice } from '@/presentation/components/locale-sbs-coverage-notice';
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const raw = params.locale;
@@ -67,6 +68,9 @@ export default function LocaleLayout() {
         </AppShell.Header>
         <RouteProgressBar />
         <AppShell.Main id="main" tabIndex={-1} className="app-shell-canvas">
+          <Container size="lg" px="md" pt="xs" pb={0}>
+            <LocaleSbsCoverageNotice locale={locale} />
+          </Container>
           <Outlet />
           <Footer />
         </AppShell.Main>
