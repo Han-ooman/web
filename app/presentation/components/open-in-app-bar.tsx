@@ -32,7 +32,10 @@ export function OpenInAppBar({ entity, slug }: OpenInAppBarProps) {
   const inAppBrowser = isInAppBrowserUserAgent(ua);
 
   return (
+    // data-nosnippet: banner ini muncul di Googlebot smartphone dan sempat
+    // dipakai Google sebagai deskripsi sitelink halaman kata.
     <Alert
+      data-nosnippet
       variant="light"
       color="teal"
       radius="md"

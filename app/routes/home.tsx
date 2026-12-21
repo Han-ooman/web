@@ -79,6 +79,7 @@ const HUB_META: Record<
   string,
   { icon?: typeof Compass; iconSrc?: string; color?: string }
 > = {
+  "/ruang-diskusi": { icon: MessagesSquare, color: "orange" },
   "/eksplorasi": { icon: Compass, color: "blue" },
   "/words": { icon: BookOpen, color: "teal" },
   "/wisata": { iconSrc: "/explore-icons/wisata.svg" },
