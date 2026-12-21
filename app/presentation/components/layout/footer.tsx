@@ -19,7 +19,6 @@ export function Footer() {
       label: t(hub.labelKey),
     })),
     { to: lp('/kontribusi'), label: t('nav_contribute') },
-    { to: lp('/ruang-diskusi'), label: t('nav_ask') },
     { to: lp('/privacy-policy'), label: t('nav_privacy') },
   ];
 

@@ -1,10 +1,9 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Anchor, Box, Burger, Container, Group } from '@mantine/core';
-import { MessagesSquare } from 'lucide-react';
+import { ActionIcon, Anchor, Box, Burger, Container, Group, Tooltip } from '@mantine/core';
+import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle } from '../theme-toggle';
-import { AppDownloadBadges } from './app-download-badges';
 import { Logo } from './logo';
 import { LanguageSwitcher } from './language-switcher';
 import { primaryNavItems } from './primary-nav-items';
@@ -25,15 +24,12 @@ export function Header() {
     return path === bare || path.startsWith(`${bare}/`);
   };
 
-  const navItems = [
-    ...primaryNavItems(t, lp),
-    {
-      to: lp('/ruang-diskusi'),
-      bare: '/ruang-diskusi',
-      label: t('nav_ask'),
-      icon: MessagesSquare,
-    },
-  ];
+  // Desktop: menu utama + Daftarkan sebagai teks; Cari jadi ikon di kanan.
+  // Badge unduh aplikasi tidak di header (sudah ada di beranda) supaya lima
+  // menu utama muat tanpa disingkat.
+  const navItems = primaryNavItems(t, lp).filter(
+    (item) => item.bare !== '/search',
+  );
 
   return (
     <Box className="app-topbar">
@@ -50,7 +46,7 @@ export function Header() {
               <Logo h={36} eager />
             </Anchor>
 
-            <Group gap={4} visibleFrom="md" wrap="nowrap">
+            <Group gap={4} visibleFrom="lg" wrap="nowrap">
               {navItems.map((item) => (
                 <Link
                   key={item.bare}
@@ -67,11 +63,19 @@ export function Header() {
 
           <Group gap="xs" wrap="nowrap">
             <LanguageSwitcher />
-            <Box visibleFrom="md">
-              <AppDownloadBadges h={32} />
-            </Box>
+            <Tooltip label={t('nav_search')} position="bottom-end">
+              <ActionIcon
+                component={Link}
+                to={lp('/search')}
+                variant="default"
+                size="lg"
+                aria-label={t('nav_search')}
+              >
+                <Search size={18} />
+              </ActionIcon>
+            </Tooltip>
             <ThemeToggle />
-            <Box hiddenFrom="md">
+            <Box hiddenFrom="lg">
               <Burger
                 opened={menuOpened}
                 onClick={() => setMenuOpened((v) => !v)}
