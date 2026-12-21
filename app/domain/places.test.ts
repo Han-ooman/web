@@ -78,3 +78,19 @@ test('mapPlace: entri tanpa koordinat tetap lolos (lat/lng null)', () => {
   assert.equal(place.lat, null);
   assert.equal(place.lng, null);
 });
+
+test('mapPlace: updated_at unix detik jadi ISO, nilai rusak/absen jadi null', () => {
+  const base = {
+    id: 'x', slug: 'pantai-camar-bulan', name: 'Pantai Camar Bulan',
+    category: 'wisata', type: 'bahari' as const, lat: null, lng: null,
+    short_description: 'Pantai di Paloh.',
+  };
+  assert.equal(
+    mapPlace({ ...base, updated_at: 1_790_000_000 }).updatedAt,
+    new Date(1_790_000_000 * 1000).toISOString(),
+  );
+  assert.equal(mapPlace({ ...base, updated_at: '2026-11-01T00:00:00.000Z' }).updatedAt, '2026-11-01T00:00:00.000Z');
+  assert.equal(mapPlace({ ...base, updated_at: null }).updatedAt, null);
+  assert.equal(mapPlace({ ...base, updated_at: 0 }).updatedAt, null);
+  assert.equal(mapPlace(base).updatedAt, null);
+});

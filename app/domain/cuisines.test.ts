@@ -100,3 +100,14 @@ describe('parseCdnCuisines', () => {
     assert.equal(parseCdnCuisines({}), null);
   });
 });
+
+describe('updatedAt kuliner (lastmod sitemap)', () => {
+  it('API: updated_at ISO dipetakan, absen jadi null', () => {
+    assert.equal(
+      parseApiCuisine({ ...API_ITEM, updated_at: '2026-11-02T03:04:05.000Z' })?.updatedAt,
+      '2026-11-02T03:04:05.000Z',
+    );
+    assert.equal(parseApiCuisine({ ...API_ITEM, updated_at: null })?.updatedAt, null);
+    assert.equal(parseApiCuisine({ ...API_ITEM, updated_at: 'kemarin' })?.updatedAt, null);
+  });
+});

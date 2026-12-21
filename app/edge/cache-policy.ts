@@ -268,6 +268,41 @@ export function freshSeconds(pathname: string): number {
 /// supaya `/huruf/<apapun>` tidak bisa memperbanyak entry cache.
 const HURUF_PATH_RE = /^\/huruf\/[a-z]$/;
 
+/// Hub publik statis (daftar tanpa query, konten sama untuk semua visitor).
+/// Loader hub yang menerima query (`/ensiklopedia?q=`, `/layanan?region=`)
+/// tetap aman: request ber-query ditolak sebelum sampai sini, dan render
+/// tanpa query tidak membaca state per-user (pilihan wilayah di localStorage
+/// diterapkan setelah hidrasi).
+const PUBLIC_HUB_PATHS: ReadonlySet<string> = new Set([
+  '/eksplorasi',
+  '/faq',
+  '/api-publik',
+  '/privacy-policy',
+  '/wisata',
+  '/kuliner',
+  '/ensiklopedia',
+  '/usaha',
+  '/layanan',
+  '/acara',
+]);
+
+/// Halaman detail publik bertipe slug: tepat SATU segmen slug kanonik API
+/// (`slugifyUsaha`/`slugifyArticle`: [a-z0-9] dipisah hyphen). Regex ketat
+/// supaya `/wisata/<apapun>` tidak bisa memperbanyak entry cache, dan
+/// sub-route (`/foto`, `/sunting`) serta halaman form statis (`/usulan`,
+/// `/kontribusi`) tidak ikut ter-cache.
+const DETAIL_SLUG_PATH_RE =
+  /^\/(?:wisata|kuliner|ensiklopedia|usaha|layanan|acara)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const DETAIL_SLUG_MAX_LENGTH = 120;
+const DETAIL_RESERVED_SLUGS: ReadonlySet<string> = new Set(['usulan', 'kontribusi']);
+
+function isPublicDetailPath(bare: string): boolean {
+  const match = DETAIL_SLUG_PATH_RE.exec(bare);
+  if (!match) return false;
+  const slug = match[1]!;
+  return slug.length <= DETAIL_SLUG_MAX_LENGTH && !DETAIL_RESERVED_SLUGS.has(slug);
+}
+
 export function isCacheableRequest(
   method: string,
   pathname: string,
@@ -279,7 +314,8 @@ export function isCacheableRequest(
   // /id/words/…). HEAD ikut di-cache (pentest B-12): render HEAD dilakukan
   // sebagai GET sehingga entry berisi body penuh.
   // '/words' (daftar, ada filter query) dan '/search' sengaja tidak di-cache;
-  // hanya beranda per-locale, halaman detail '/words/<lemma>', dan sitemap.
+  // yang di-cache: beranda per-locale, detail '/words/<lemma>', huruf, hub
+  // publik statis, detail slug publik (wisata, kuliner, dst.), dan sitemap.
   //
   // Syarat locale WAJIB ada (pentest BH-08). Setiap path tanpa prefix locale
   // adalah redirect (routes.ts: `index` → root-redirect, `words/:lemma` →
@@ -302,7 +338,13 @@ export function isCacheableRequest(
   if (canonical === LLMS_FULL_PATH) return true;
   if (isOgImagePath(canonical)) return true;
   if (locale === null) return false;
-  return bare === '/' || bare.startsWith('/words/') || HURUF_PATH_RE.test(bare);
+  return (
+    bare === '/' ||
+    bare.startsWith('/words/') ||
+    HURUF_PATH_RE.test(bare) ||
+    PUBLIC_HUB_PATHS.has(bare) ||
+    isPublicDetailPath(bare)
+  );
 }
 
 /** TTL entry cache menurut status respons; 0 = jangan di-cache. */
@@ -315,7 +357,10 @@ export function cacheTtlSeconds(pathname: string, status: number): number {
   // path selalu berprefix locale, jadi `/` dan `/words/<lemma>` polos tidak
   // akan pernah sampai ke sini (lihat isCacheableRequest). Bulk request ke
   // path redirect itu hanya lookup cache yang dijamin kosong (pentest BH-08).
-  if (status === 404 && (bare.startsWith('/words/') || isOgImagePath(bare))) {
+  if (
+    status === 404 &&
+    (bare.startsWith('/words/') || isOgImagePath(bare) || isPublicDetailPath(bare))
+  ) {
     return NEGATIVE_TTL_S;
   }
   return 0;

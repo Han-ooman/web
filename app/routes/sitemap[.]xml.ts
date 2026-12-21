@@ -47,8 +47,16 @@ export async function loader() {
       ]);
     const items = buildSitemapItems({
       words,
-      wisataSlugs: places?.map((place) => place.slug) ?? [],
-      kulinerSlugs: cuisines?.map((cuisine) => cuisine.slug) ?? [],
+      wisataSlugs:
+        places?.map((place) => ({
+          slug: place.slug,
+          updatedAt: place.updatedAt,
+        })) ?? [],
+      kulinerSlugs:
+        cuisines?.map((cuisine) => ({
+          slug: cuisine.slug,
+          updatedAt: cuisine.updatedAt,
+        })) ?? [],
       acaraSlugs:
         events?.map((event) => ({
           slug: event.slug,
