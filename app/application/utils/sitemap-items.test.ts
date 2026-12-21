@@ -91,6 +91,50 @@ describe('buildSitemapItems', () => {
     assert.equal(layanan[0]?.lastmod, '2026-11-15');
     assert.equal(items.filter((item) => item.bare === '/layanan').length, 1);
   });
+
+  it('wisata dan kuliner membawa lastmod dari updatedAt', () => {
+    const items = buildSitemapItems({
+      words: [],
+      wisataSlugs: [{ slug: 'pantai-temajuk', updatedAt: '2026-11-20T10:00:00.000Z' }],
+      kulinerSlugs: [
+        { slug: 'bubur-pedas', updatedAt: '2026-09-01T00:00:00.000Z' },
+        { slug: 'tanpa-tanggal', updatedAt: null },
+      ],
+    });
+    const lastmod = (bare: string) => items.find((item) => item.bare === bare)?.lastmod;
+    assert.equal(lastmod('/wisata/pantai-temajuk'), '2026-11-20');
+    assert.equal(lastmod('/kuliner/bubur-pedas'), '2026-09-01');
+    assert.equal(lastmod('/kuliner/tanpa-tanggal'), undefined);
+  });
+
+  it('huruf dan hub memakai tanggal terbaru item turunannya', () => {
+    const items = buildSitemapItems({
+      words: [
+        { lemma: 'capal', updatedAt: '2026-03-01T00:00:00.000Z' },
+        { lemma: 'cuke', updatedAt: '2026-08-09T00:00:00.000Z' },
+        { lemma: 'ade', updatedAt: null },
+      ],
+      wisataSlugs: [
+        { slug: 'a', updatedAt: '2026-05-01T00:00:00.000Z' },
+        { slug: 'b', updatedAt: '2026-07-01T00:00:00.000Z' },
+      ],
+      kulinerSlugs: ['tanpa-tanggal'],
+      acaraSlugs: [{ slug: 'pawai', updatedAt: '2026-12-01T00:00:00.000Z' }],
+    });
+    const lastmod = (bare: string) => items.find((item) => item.bare === bare)?.lastmod;
+    assert.equal(lastmod('/huruf/c'), '2026-08-09');
+    // Huruf tanpa satu pun tanggal: tanpa lastmod, bukan tanggal karangan.
+    assert.equal(lastmod('/huruf/a'), undefined);
+    assert.equal(lastmod('/words'), '2026-08-09');
+    assert.equal(lastmod('/wisata'), '2026-07-01');
+    assert.equal(lastmod('/acara'), '2026-12-01');
+    assert.equal(lastmod('/kuliner'), undefined);
+    assert.equal(lastmod('/usaha'), undefined);
+    // Halaman statis tanpa sumber tanggal tidak diberi tanggal build.
+    for (const bare of ['/', '/eksplorasi', '/faq', '/api-publik', '/privacy-policy']) {
+      assert.equal(lastmod(bare), undefined, bare);
+    }
+  });
 });
 
 describe('collectVerifiedWords', () => {

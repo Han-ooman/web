@@ -3,6 +3,7 @@ import type { WordDetail, WordSummary } from "@/domain/entities/word.entity";
 import { pickSafePrimaryImageUrl } from "@/domain/image-content-warnings";
 import { env } from "@/infrastructure/config/env";
 import { getFixedT } from "@/application/i18n/i18n-instance";
+import { uniqueAlternateNames } from "@/application/utils/alternate-names";
 import {
   endSentence,
   indonesianTranslations,
@@ -230,7 +231,11 @@ export function buildHomeJsonLd(localeInput?: string) {
         "@type": "WebSite",
         "@id": websiteId,
         name: t("seo_websiteName"),
-        alternateName: ["SambasKu", env.appName, t("seo_websiteAlternateName")],
+        alternateName: uniqueAlternateNames(t("seo_websiteName"), [
+          "SambasKu",
+          env.appName,
+          t("seo_websiteAlternateName"),
+        ]),
         url: locale === DEFAULT_LOCALE ? defaultHomeUrl : homeUrl,
         description: t("seo_homeDescription"),
         inLanguage: locale,

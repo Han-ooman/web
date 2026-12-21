@@ -217,6 +217,68 @@ describe('isCacheableRequest', () => {
     assert.equal(isCacheableRequest('GET', '/id/words/capal', '?utm=x'), false);
     assert.equal(isCacheableRequest('GET', '/id/huruf/k', ''), true);
   });
+
+  it('hub publik statis per-locale di-cache, tanpa locale tidak', () => {
+    for (const hub of [
+      '/eksplorasi',
+      '/faq',
+      '/api-publik',
+      '/privacy-policy',
+      '/wisata',
+      '/kuliner',
+      '/ensiklopedia',
+      '/usaha',
+      '/layanan',
+      '/acara',
+    ]) {
+      assert.equal(isCacheableRequest('GET', `/id${hub}`), true, hub);
+      assert.equal(isCacheableRequest('GET', `/id${hub}/`), true, hub);
+      // Tanpa prefix locale = redirect legacy (BH-08).
+      assert.equal(isCacheableRequest('GET', hub), false, hub);
+    }
+    // Hub ber-query (filter, cursor, region) render segar.
+    assert.equal(isCacheableRequest('GET', '/id/ensiklopedia', '?q=adat'), false);
+    assert.equal(isCacheableRequest('GET', '/id/layanan', '?region=x'), false);
+  });
+
+  it('halaman per-user / form / redirect tetap tidak di-cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/ruang-diskusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/users/budi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/encyclopedia'), false);
+    assert.equal(isCacheableRequest('GET', '/id/syarat-ketentuan/x'), false);
+  });
+
+  it('detail slug publik di-cache, satu segmen slug kanonik saja', () => {
+    for (const section of ['wisata', 'kuliner', 'ensiklopedia', 'usaha', 'layanan', 'acara']) {
+      assert.equal(
+        isCacheableRequest('GET', `/id/${section}/danau-sebedang-2`),
+        true,
+        section,
+      );
+      assert.equal(isCacheableRequest('HEAD', `/id-SBS/${section}/x`), true, section);
+    }
+  });
+
+  it('sub-route dan halaman form detail tidak ikut di-cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau/foto'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau/sunting'), false);
+    assert.equal(isCacheableRequest('GET', '/id/acara/festival/foto'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/usulan'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/usaha/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/ensiklopedia/usulan'), false);
+  });
+
+  it('slug liar tidak bisa membanjiri cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/wisata/Danau'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau_x'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/-danau'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau--x'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau%20x'), false);
+    assert.equal(isCacheableRequest('GET', `/id/wisata/${'a'.repeat(121)}`), false);
+    assert.equal(isCacheableRequest('GET', `/id/wisata/${'a'.repeat(120)}`), true);
+  });
 });
 
 describe('cacheTtlSeconds', () => {
@@ -235,6 +297,15 @@ describe('cacheTtlSeconds', () => {
   it('negative cache tetap aktif untuk varian path', () => {
     assert.ok(cacheTtlSeconds('/id/words/capal/', 404) > 0);
     assert.ok(cacheTtlSeconds('/id//words//capal', 404) > 0);
+  });
+
+  it('detail slug publik dapat negative cache 404, hub tidak', () => {
+    assert.ok(cacheTtlSeconds('/id/wisata/danau', 404) > 0);
+    assert.ok(cacheTtlSeconds('/id/kuliner/bubur-pedas', 404) > 0);
+    assert.ok(cacheTtlSeconds('/id/wisata', 200) > 0);
+    assert.equal(cacheTtlSeconds('/id/wisata', 404), 0);
+    assert.equal(cacheTtlSeconds('/id/wisata/danau', 503), 0);
+    assert.equal(cacheTtlSeconds('/id/wisata/danau/foto', 404), 0);
   });
 });
 

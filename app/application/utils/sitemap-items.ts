@@ -29,6 +29,17 @@ export function lastmodOf(
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : undefined;
 }
 
+/** Tanggal (YYYY-MM-DD) terbaru dari daftar; kosong bila tak ada yang valid. */
+function latestLastmod(
+  days: Iterable<string | undefined>,
+): string | undefined {
+  let latest: string | undefined;
+  for (const day of days) {
+    if (day && (!latest || day > latest)) latest = day;
+  }
+  return latest;
+}
+
 function letterOf(lemma: string): string | null {
   const c = lemma.trim().charAt(0).toLowerCase();
   return c >= "a" && c <= "z" ? c : null;
@@ -86,7 +97,8 @@ function slugDetails(
  * Satu urlset: rute statis, tiap slug tempat dari API (halaman /wisata/:slug
  * menerima semua kategori), kuliner, acara, usaha, ensiklopedia, layanan,
  * halaman huruf, lemma. Slug ganda di sumber hanya ditulis sekali.
- * `lastmod` hanya bila sumber membawa tanggal ISO.
+ * `lastmod` hanya bila sumber membawa tanggal ISO; halaman huruf dan hub
+ * memakai tanggal terbaru item turunannya.
  */
 export function buildSitemapItems(input: {
   words: readonly SitemapWord[];
@@ -98,13 +110,15 @@ export function buildSitemapItems(input: {
   layananSlugs?: readonly SitemapSlugRef[];
 }): SitemapItem[] {
   const words = uniqueWords(input.words);
-  const letters = [
-    ...new Set(
-      words
-        .map((word) => letterOf(word.lemma))
-        .filter((letter): letter is string => letter !== null),
-    ),
-  ].sort();
+  // Huruf -> lastmod terbaru lemma huruf itu (undefined = tak ada tanggal).
+  const letterLastmod = new Map<string, string | undefined>();
+  for (const word of words) {
+    const letter = letterOf(word.lemma);
+    if (letter === null) continue;
+    const day = lastmodOf(word.updatedAt);
+    letterLastmod.set(letter, latestLastmod([letterLastmod.get(letter), day]));
+  }
+  const letters = [...letterLastmod.keys()].sort();
 
   const wisata = slugDetails(input.wisataSlugs, "/wisata", "0.55", "monthly");
   const kuliner = slugDetails(input.kulinerSlugs, "/kuliner", "0.55", "monthly");
@@ -117,6 +131,11 @@ export function buildSitemapItems(input: {
     "monthly",
   );
   const layanan = slugDetails(input.layananSlugs, "/layanan", "0.55", "monthly");
+  // Hub = tanggal terbaru item turunannya. Halaman tanpa sumber tanggal
+  // (beranda, eksplorasi, faq, statis) sengaja tanpa lastmod: tanggal build
+  // bukan tanggal perubahan konten.
+  const hubLastmod = (items: readonly SitemapItem[]) =>
+    latestLastmod(items.map((item) => item.lastmod));
 
   // Urutan: hub brand dulu, detail domain, baru lemma di paling belakang
   // dengan priority rendah. Google sitelinks branded query sering mengangkat
@@ -125,13 +144,23 @@ export function buildSitemapItems(input: {
   return [
     { bare: "/", priority: "1.0", changefreq: "daily" },
     { bare: "/eksplorasi", priority: "0.9", changefreq: "weekly" },
-    { bare: "/words", priority: "0.9", changefreq: "daily" },
-    { bare: "/wisata", priority: "0.9", changefreq: "weekly" },
-    { bare: "/kuliner", priority: "0.9", changefreq: "weekly" },
-    { bare: "/ensiklopedia", priority: "0.9", changefreq: "weekly" },
-    { bare: "/acara", priority: "0.85", changefreq: "weekly" },
-    { bare: "/usaha", priority: "0.85", changefreq: "weekly" },
-    { bare: "/layanan", priority: "0.85", changefreq: "weekly" },
+    {
+      bare: "/words",
+      priority: "0.9",
+      changefreq: "daily",
+      lastmod: latestLastmod(letterLastmod.values()),
+    },
+    { bare: "/wisata", priority: "0.9", changefreq: "weekly", lastmod: hubLastmod(wisata) },
+    { bare: "/kuliner", priority: "0.9", changefreq: "weekly", lastmod: hubLastmod(kuliner) },
+    {
+      bare: "/ensiklopedia",
+      priority: "0.9",
+      changefreq: "weekly",
+      lastmod: hubLastmod(encyclopedia),
+    },
+    { bare: "/acara", priority: "0.85", changefreq: "weekly", lastmod: hubLastmod(acara) },
+    { bare: "/usaha", priority: "0.85", changefreq: "weekly", lastmod: hubLastmod(usaha) },
+    { bare: "/layanan", priority: "0.85", changefreq: "weekly", lastmod: hubLastmod(layanan) },
     { bare: "/faq", priority: "0.85", changefreq: "monthly" },
     { bare: "/api-publik", priority: "0.8", changefreq: "monthly" },
     { bare: "/ruang-diskusi", priority: "0.75", changefreq: "daily" },
@@ -142,6 +171,7 @@ export function buildSitemapItems(input: {
           bare: `/huruf/${letter}`,
           priority: "0.5",
           changefreq: "weekly",
+          lastmod: letterLastmod.get(letter),
         }) satisfies SitemapItem,
     ),
     ...wisata,

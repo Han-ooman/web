@@ -60,6 +60,8 @@ export interface Place {
   /** Tautan lintas fitur dari `content_links` (+ kartu geo di `related` wire). */
   contentRelated: ContentRelatedLink[];
   sources: PlaceSource[];
+  /** ISO 8601 (wire API: unix detik). Kosong bila API tidak mengirim. */
+  updatedAt?: string | null;
 }
 
 export interface ApiImage {
@@ -105,6 +107,21 @@ export interface ApiPlace {
     license?: string | null;
     license_url?: string | null;
   }>;
+  /** Unix detik (place.controller `serializePlace`). */
+  updated_at?: number | string | null;
+}
+
+/**
+ * `updated_at` tempat dikirim API sebagai unix detik; ISO tetap diterima.
+ * Nilai rusak -> null supaya `lastmod` sitemap tidak bohong.
+ */
+export function placeUpdatedAtIso(raw: number | string | null | undefined): string | null {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return null;
+    return new Date(raw * 1000).toISOString();
+  }
+  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) return raw;
+  return null;
 }
 
 export function mapPlace(row: ApiPlace): Place {
@@ -155,6 +172,7 @@ export function mapPlace(row: ApiPlace): Place {
       license: s.license ?? undefined,
       licenseUrl: s.license_url ?? undefined,
     })),
+    updatedAt: placeUpdatedAtIso(row.updated_at),
   };
 }
 

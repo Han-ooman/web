@@ -154,10 +154,10 @@ async function fetchWordPage(cursor?: string) {
   };
 }
 
-/** Slug tempat dari API produksi. Null = API gagal. */
-async function fetchPlaceSlugs(): Promise<string[] | null> {
+/** Slug tempat dari API produksi (+ updated_at untuk lastmod). Null = API gagal. */
+async function fetchPlaceSlugs(): Promise<SitemapSlugRef[] | null> {
   try {
-    const slugs: string[] = [];
+    const slugs: SitemapSlugRef[] = [];
     let before: string | undefined;
     for (let page = 0; page < PLACES_PAGE_CAP; page++) {
       const url = apiListUrl('/places');
@@ -169,7 +169,7 @@ async function fetchPlaceSlugs(): Promise<string[] | null> {
       if (!body.success || !Array.isArray(body.data?.items)) return null;
       for (const row of body.data.items) {
         const place = mapPlace(row);
-        if (place.slug) slugs.push(place.slug);
+        if (place.slug) slugs.push({ slug: place.slug, updatedAt: place.updatedAt });
       }
       const next = body.data.next_cursor;
       if (!next) break;
@@ -182,7 +182,7 @@ async function fetchPlaceSlugs(): Promise<string[] | null> {
 }
 
 /** Slug kuliner: API dulu, CDN cadangan (sama pola domain). Null = keduanya gagal. */
-async function fetchCuisineSlugs(): Promise<string[] | null> {
+async function fetchCuisineSlugs(): Promise<SitemapSlugRef[] | null> {
   try {
     const url = apiListUrl('/culinary/cuisines');
     url.searchParams.set('limit', '100');
@@ -194,7 +194,7 @@ async function fetchCuisineSlugs(): Promise<string[] | null> {
       const parsed = items
         .map(parseApiCuisine)
         .filter((c): c is NonNullable<typeof c> => c !== null)
-        .map((c) => c.slug);
+        .map((c) => ({ slug: c.slug, updatedAt: c.updatedAt }));
       if (parsed.length > 0) return parsed;
     }
   } catch {
@@ -205,7 +205,7 @@ async function fetchCuisineSlugs(): Promise<string[] | null> {
     const res = await fetch(CUISINES_CDN_URL);
     if (!res.ok) return null;
     const parsed = parseCdnCuisines(await res.json());
-    return parsed?.map((c) => c.slug) ?? null;
+    return parsed?.map((c) => ({ slug: c.slug, updatedAt: c.updatedAt })) ?? null;
   } catch {
     return null;
   }
