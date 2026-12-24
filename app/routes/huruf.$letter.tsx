@@ -1,6 +1,5 @@
 import { Link, redirect, useLoaderData, useNavigation } from 'react-router';
 import {
-  ActionIcon,
   Anchor,
   Button,
   Container,
@@ -16,6 +15,7 @@ import { useEffect } from 'react';
 import type { Route } from './+types/huruf.$letter';
 import { listWordsAtoZ } from '../application/use-cases/word.use-case';
 import { buildLetterJsonLd, buildMetaTags } from '../application/utils/seo';
+import { LetterPad } from '../presentation/components/word/letter-pad';
 import { WordCard } from '../presentation/components/word/word-card';
 import { env } from '@/infrastructure/config/env';
 import type { WordSummary } from '@/domain/entities/word.entity';
@@ -30,8 +30,6 @@ import {
   AnalyticsEvents,
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
-
-const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 export function meta({ loaderData, params }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
@@ -152,24 +150,7 @@ export default function HurufPage() {
           </Text>
         </Stack>
 
-        {/* Strip A-Z: internal linking antar halaman huruf */}
-        <Group gap="xs">
-          {ALPHABET.map((l) => (
-            <ActionIcon
-              key={l}
-              component={Link}
-              to={lp(`/huruf/${l}`)}
-              variant={l === letter ? 'filled' : 'default'}
-              size="input-lg"
-              radius="sm"
-              fw={500}
-              tt="uppercase"
-              aria-current={l === letter ? 'page' : undefined}
-            >
-              {l}
-            </ActionIcon>
-          ))}
-        </Group>
+        <LetterPad active={letter} />
 
         {!isLoading && items.length > 0 ? (
           <Stack gap="lg">

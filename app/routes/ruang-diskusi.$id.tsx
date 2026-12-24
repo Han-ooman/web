@@ -92,8 +92,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     const help = await getDiscussionDetail(id, request.signal);
     return { help };
   } catch (error) {
-    const status = (error as { statusCode?: number }).statusCode ?? 404;
-    throw new Response('Ruang diskusi tidak ditemukan', { status });
+    // 404 hanya untuk ID yang memang tidak ada; error infra/bug kode jadi
+    // 503 (pola acara.$slug), bukan dipojokkan jadi 404.
+    if (error instanceof Response) throw error;
+    if ((error as { statusCode?: number }).statusCode === 404) {
+      throw new Response('Ruang diskusi tidak ditemukan', { status: 404 });
+    }
+    throw new Response('Gagal memuat ruang diskusi', { status: 503 });
   }
 }
 

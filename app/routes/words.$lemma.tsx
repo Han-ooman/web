@@ -121,9 +121,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
     return { word };
   } catch (error) {
-    if (error instanceof Response) throw error; // redirect 301 lolos
-    const status = (error as { statusCode?: number }).statusCode ?? 404;
-    throw new Response('Kata tidak ditemukan', { status });
+    // Redirect 301 dan 400/404 eksplisit lolos. Sisanya (timeout, API mati,
+    // bug kode) jadi 503 - jangan dipojokkan jadi 404 + negative cache
+    // (pola acara.$slug / encyclopedia.$slug).
+    if (error instanceof Response) throw error;
+    if ((error as { statusCode?: number }).statusCode === 404) {
+      throw new Response('Kata tidak ditemukan', { status: 404 });
+    }
+    throw new Response('Gagal memuat kata', { status: 503 });
   }
 }
 
@@ -386,19 +391,18 @@ export default function WordDetailPage() {
                     {meaning.definition}
                   </Text>
 
-                  {/* Indonesian Translations */}
+                  {/* Indonesian Translations - teks utuh (bukan Badge/chip)
+                      supaya string panjang / impor CSV tidak terpotong ellipsis. */}
                   {meaning.translations.length > 0 && (
                     <Stack gap={4} pl={30}>
                       <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
                         {t('word_translationsLabel')}
                       </Text>
-                      <Group gap="xs">
-                        {meaning.translations.map((t, idx) => (
-                          <Badge key={idx} size="sm" variant="light">
-                            {t.translation_text}
-                          </Badge>
-                        ))}
-                      </Group>
+                      <Text size="md" lh="md" style={{ overflowWrap: 'anywhere' }}>
+                        {meaning.translations
+                          .map((tr) => tr.translation_text)
+                          .join('; ')}
+                      </Text>
                     </Stack>
                   )}
 
@@ -435,7 +439,7 @@ export default function WordDetailPage() {
           </Stack>
         </Stack>
 
-        {/* CTA internal link ke Ruang Diskusi — tangkap intent "tanya terjemahan"
+        {/* CTA internal link ke Ruang Diskusi - tangkap intent "tanya terjemahan"
             yang tidak terjawab definisi (SEO + konversi diskusi). */}
         <Paper withBorder radius="md" p="md">
           <Stack gap={4}>

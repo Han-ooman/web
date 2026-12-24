@@ -7,7 +7,6 @@ import {
 import {
   Anchor,
   Avatar,
-  Badge,
   Card,
   Container,
   Group,
@@ -55,11 +54,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     const profile = await getPublicProfile(username, request.signal);
     return { profile, username: profile.username };
   } catch (error) {
-    const status = (error as { statusCode?: number }).statusCode ?? 404;
-    if (status === 404) {
-      return { profile: null, username };
+    // Profil hilang = 404 sungguhan (root ErrorBoundary merender halaman
+    // "tidak ditemukan" yang sama dengan route lain). Sebelumnya soft-200
+    // "Profil tidak ditemukan" - status 200 untuk entitas yang tidak ada
+    // memboroskan crawl budget dan tidak konsisten dengan route lain.
+    // Error infra/bug kode = 503 (pola acara.$slug), bukan soft-200.
+    if (error instanceof Response) throw error;
+    if ((error as { statusCode?: number }).statusCode === 404) {
+      throw new Response('Profil tidak ditemukan', { status: 404 });
     }
-    throw new Response('Gagal memuat profil', { status });
+    throw new Response('Gagal memuat profil', { status: 503 });
   }
 }
 
@@ -72,24 +76,6 @@ export default function PublicProfilePage() {
   useEffect(() => {
     trackEvent(AnalyticsEvents.userProfileOpen, { username });
   }, [username]);
-
-  if (!profile) {
-    return (
-      <Container size="sm" py={44}>
-        <Stack gap="md">
-          <Title order={1} fw={800}>
-            Profil tidak ditemukan
-          </Title>
-          <Text c="dimmed">
-            @{username} tidak ada, atau sudah dihapus.
-          </Text>
-          <Anchor component={Link} to={lp('/')}>
-            Kembali ke beranda
-          </Anchor>
-        </Stack>
-      </Container>
-    );
-  }
 
   const avatarSrc = displayImageUrl(profile.avatar_url, { width: 160 });
 
@@ -110,13 +96,6 @@ export default function PublicProfilePage() {
             <Text c="dimmed" size="sm">
               @{profile.username}
             </Text>
-            {profile.speaker_status ? (
-              <Badge variant="light" color="teal" size="sm" radius="sm">
-                {profile.speaker_status === 'native'
-                  ? 'Penutur Sambas'
-                  : 'Belajar Sambas'}
-              </Badge>
-            ) : null}
             {profile.bio ? <Text size="sm">{profile.bio}</Text> : null}
           </Stack>
         </Group>

@@ -5,6 +5,7 @@ import {
   isGaEnabled,
   trackPageView,
 } from '@/infrastructure/analytics/analytics';
+import { sanitizeGaPageUrl } from '@/infrastructure/analytics/ga-page-sanitize';
 
 /**
  * GA4 gtag: load sekali, pageview tiap navigasi SPA.
@@ -23,11 +24,20 @@ export function GoogleAnalytics() {
   useEffect(() => {
     if (!enabled) return;
 
-    const pagePath = `${location.pathname}${location.search}`;
+    // Token sekali pakai (reset password, undangan silsilah), kode OAuth,
+    // dan email jangan pernah sampai ke GA4 lewat page_path/page_location.
+    // `sanitizeGaPageUrl` buang fragment #token dan param sensitif.
+    const { pagePath, pageLocation } = sanitizeGaPageUrl(window.location.href);
+
+    // Token undangan ada di pathname (bukan query), jadi tidak bisa
+    // dibersihkan lewat param stripping. Skip pageView di rute ini;
+    // event bejelujorInviteOpen sudah menghitung pembukaan tautan.
+    if (location.pathname.startsWith('/bejelujur/invite/')) return;
+
     trackPageView({
       pagePath,
       pageTitle: document.title,
-      pageLocation: window.location.href,
+      pageLocation,
     });
   }, [enabled, location.pathname, location.search]);
 

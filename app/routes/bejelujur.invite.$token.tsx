@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Button, Container, Group, Stack, Text, Title } from '@mantine/core';
 import { Smartphone } from 'lucide-react';
 import type { Route } from './+types/bejelujur.invite.$token';
@@ -6,7 +6,6 @@ import { buildMetaTags } from '@/application/utils/seo';
 import {
   AnalyticsEvents,
   trackEvent,
-  trackPageView,
 } from '@/infrastructure/analytics/analytics';
 import { AppDownloadBadges } from '@/presentation/components/layout/app-download-badges';
 import {
@@ -44,18 +43,20 @@ export default function BejelujurInvitePage({
   const { token } = loaderData;
   const deepLink = sambaskuAppDeepLink(inviteAppPath(token));
 
-  const showOpenApp = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return shouldShowOpenInAppBar(navigator.userAgent);
+  // userAgent cuma dibaca SETELAH mount (hydration): server melihat UA
+  // 'Cloudflare-Workers', klien mobile melihat UA asli. Kedua flag default
+  // false saat render pertama sehingga markup server = klien.
+  const [ua, setUa] = useState<string | null>(null);
+  useEffect(() => {
+    setUa(navigator.userAgent);
   }, []);
-
-  const inAppBrowser = useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    return isInAppBrowserUserAgent(navigator.userAgent);
-  }, []);
+  const showOpenApp = ua !== null && shouldShowOpenInAppBar(ua);
+  const inAppBrowser = ua !== null && isInAppBrowserUserAgent(ua);
 
   useEffect(() => {
-    trackPageView({ pagePath: `/bejelujur/invite/${token}` });
+    // Token tidak dikirim ke page_path/page_location GA4 (lihat
+    // google-analytics: pageView rute ini di-skip). Event interaksi di
+    // bawah sudah cukup untuk menghitung pembukaan undangan.
     trackEvent(AnalyticsEvents.bejelujorInviteOpen, {
       // Token opaque - bukan PII.
       has_token: 1,

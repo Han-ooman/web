@@ -1,4 +1,4 @@
-import { Link, useLoaderData } from "react-router";
+import { Link } from "react-router";
 import {
   Anchor,
   Card,
@@ -11,18 +11,7 @@ import {
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import {
-  BookOpen,
-  CalendarPlus,
-  Compass,
-  LibraryBig,
-  MapPin,
-  Search,
-  MessagesSquare,
-  Phone,
-  Store,
-  UtensilsCrossed,
-} from "lucide-react";
+import { BookOpen, Compass, MessagesSquare, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Route } from "./+types/eksplorasi";
 import { buildMetaTags } from "@/application/utils/seo";
@@ -33,13 +22,10 @@ import {
 } from "@/application/i18n/locales";
 import { getFixedT } from "@/application/i18n/i18n-instance";
 import { useLocalePath } from "@/application/i18n/use-locale";
-import { displayImageUrl } from "@/presentation/utils/display-image-url";
-import { fetchCuisines, cuisineCover } from "@/domain/cuisines";
-import { fetchPlaces, placeCover } from "@/domain/places";
 /**
  * Halaman Eksplorasi: hub kategori konten web (grid ala tab Eksplorasi di
- * aplikasi mobile). Kartu kamus/wisata/kuliner memakai thumbnail asli dari
- * data; kartu cari & diskusi ikon saja karena bentuknya utilitas.
+ * aplikasi mobile). Kartu yang punya padanan di mobile memakai SVG yang sama.
+ * Kamus, pencarian, dan diskusi tetap Lucide.
  */
 export function meta({ params }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
@@ -51,90 +37,58 @@ export function meta({ params }: Route.MetaArgs) {
     locale,
   });
 }
-export async function loader({ request }: Route.LoaderArgs) {
-  const [places, cuisines] = await Promise.all([
-    fetchPlaces(request.signal),
-    fetchCuisines(request.signal),
-  ]);
-  return { places: places ?? [], cuisines: cuisines ?? [] };
-}
 export default function EksplorasiPage() {
   const { t } = useTranslation();
   const lp = useLocalePath();
-  const { places, cuisines } = useLoaderData<typeof loader>();
-  const wisataCover = places.find((p) => p.category === "wisata");
-  const kulinerCover = cuisines.length > 0 ? cuisineCover(cuisines[0]) : null;
   const cards = [
     {
       to: lp("/words"),
       icon: BookOpen,
       title: t("explore_cardWords"),
       desc: t("explore_cardWordsDesc"),
-      image: undefined,
       color: "teal",
     },
     {
       to: lp("/wisata"),
-      icon: MapPin,
+      iconSrc: "/explore-icons/wisata.svg",
       title: t("explore_cardWisata"),
       desc: t("explore_cardWisataDesc"),
-      image:
-        wisataCover && placeCover(wisataCover)
-          ? displayImageUrl(placeCover(wisataCover)!.url, {
-              width: 640,
-              height: 360,
-            })
-          : undefined,
-      color: "teal",
     },
     {
       to: lp("/kuliner"),
-      icon: UtensilsCrossed,
+      iconSrc: "/explore-icons/kuliner.svg",
       title: t("explore_cardKuliner"),
       desc: t("explore_cardKulinerDesc"),
-      image: kulinerCover
-        ? displayImageUrl(kulinerCover.url, { width: 640, height: 360 })
-        : undefined,
-      color: "orange",
     },
     {
       to: lp("/acara"),
-      icon: CalendarPlus,
+      iconSrc: "/explore-icons/acara.svg",
       title: t("explore_cardEvent"),
       desc: t("explore_cardEventDesc"),
-      image: undefined,
-      color: "grape",
     },
     {
       to: lp("/usaha"),
-      icon: Store,
+      iconSrc: "/explore-icons/usaha.svg",
       title: t("explore_cardUsaha"),
       desc: t("explore_cardUsahaDesc"),
-      image: undefined,
-      color: "teal",
     },
     {
       to: lp("/ensiklopedia"),
-      icon: LibraryBig,
+      iconSrc: "/explore-icons/ensiklopedia.svg",
       title: t("explore_cardEncyclopedia"),
       desc: t("explore_cardEncyclopediaDesc"),
-      image: undefined,
-      color: "indigo",
     },
     {
       to: lp("/layanan"),
-      icon: Phone,
+      iconSrc: "/explore-icons/layanan.svg",
       title: t("explore_cardLayanan"),
       desc: t("explore_cardLayananDesc"),
-      image: undefined,
-      color: "red",
     },
     {
       to: lp("/search"),
       icon: Search,
       title: t("explore_cardSearch"),
       desc: t("explore_cardSearchDesc"),
-      image: undefined,
       color: "violet",
     },
     {
@@ -142,7 +96,6 @@ export default function EksplorasiPage() {
       icon: MessagesSquare,
       title: t("explore_cardDiskusi"),
       desc: t("explore_cardDiskusiDesc"),
-      image: undefined,
       color: "orange",
     },
   ];
@@ -175,17 +128,17 @@ export default function EksplorasiPage() {
 function ExploreCard({
   to,
   icon: Icon,
+  iconSrc,
   title,
   desc,
-  image,
   color,
 }: {
   to: string;
-  icon: typeof Compass;
+  icon?: typeof Compass;
+  iconSrc?: string;
   title: string;
   desc: string;
-  image?: string;
-  color: string;
+  color?: string;
 }) {
   return (
     <Card
@@ -197,22 +150,24 @@ function ExploreCard({
       shadow="none"
     >
       <Card.Section component="div">
-        {image ? (
-          <Image src={image} alt={title} h={140} fit="cover" />
-        ) : (
-          <Stack
-            align="center"
-            justify="center"
-            h="140px"
-            bg={`var(--mantine-color-${color}-0)`}
-          >
-            <Icon
-              size={64}
-              strokeWidth={1.6}
-              style={{ color: `var(--mantine-color-${color}-6)` }}
-            />
-          </Stack>
-        )}
+        <Stack
+          align="center"
+          justify="center"
+          h={140}
+          bg={iconSrc ? undefined : `var(--mantine-color-${color}-0)`}
+        >
+          {iconSrc ? (
+            <Image src={iconSrc} alt="" w={104} h={104} fit="contain" />
+          ) : (
+            Icon && (
+              <Icon
+                size={64}
+                strokeWidth={1.6}
+                style={{ color: `var(--mantine-color-${color}-6)` }}
+              />
+            )
+          )}
+        </Stack>
       </Card.Section>
       <Stack gap={4} pt="md">
         <Text size="lg" fw={700} lh={1.3}>

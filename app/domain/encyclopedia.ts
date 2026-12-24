@@ -10,9 +10,18 @@ export async function fetchEncyclopediaArticles(
   signal?: AbortSignal,
 ): Promise<EncyclopediaArticleListItem[]> {
   try {
-    const res = await listEncyclopediaArticles({ limit: 500, signal });
-    const items = res.data?.items ?? [];
-    return items.map((item) => ({ slug: item.slug }));
+    const items: EncyclopediaArticleListItem[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 40; page++) {
+      const res = await listEncyclopediaArticles({ limit: 50, cursor, signal });
+      for (const item of res.data?.items ?? []) {
+        items.push({ slug: item.slug, updated_at: item.published_at });
+      }
+      const next = res.data?.meta?.next_cursor ?? null;
+      if (!res.data?.meta?.has_more || !next) return items;
+      cursor = next;
+    }
+    return items;
   } catch {
     return [];
   }

@@ -310,9 +310,8 @@ export default function KulinerDetailPage() {
                   {s.name}
                   {s.license ? ` · ${s.license}` : ''}
                   {' - '}
-                  <Anchor href={s.address} target="_blank" rel="noopener noreferrer" size="xs">
-                    {s.address}
-                  </Anchor>
+                  {/* HR-01: s.address dari API - non-https render teks polos. */}
+                  <SafeExtLink href={s.address}>{s.address}</SafeExtLink>
                 </Text>
               ))}
             </Stack>

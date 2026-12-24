@@ -27,6 +27,9 @@ export interface SecurityHeaderConfig {
   isProd: boolean;
 }
 
+/** Halaman /api-publik selalu fetch spek dan Try it ke API produksi. */
+export const PUBLIC_PLAYGROUND_ORIGIN = 'https://api.sambasku.com';
+
 /** Origin https dari daftar base URL API; URL non-https diabaikan. */
 export function apiConnectOriginsFrom(
   baseUrls: readonly string[],
@@ -40,6 +43,16 @@ export function apiConnectOriginsFrom(
     }
   });
   return [...new Set(origins)];
+}
+
+/**
+ * connect-src halaman web. Origin playground produksi selalu ikut, lalu
+ * duplikat dibuang. Produksi yang sudah memuat origin itu tidak berubah.
+ */
+export function connectOriginsWithPublicApi(
+  baseUrls: readonly string[],
+): readonly string[] {
+  return apiConnectOriginsFrom([...baseUrls, PUBLIC_PLAYGROUND_ORIGIN]);
 }
 
 /**

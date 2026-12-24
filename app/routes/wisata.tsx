@@ -3,7 +3,6 @@ import { Link, useLoaderData } from 'react-router';
 import {
   Anchor,
   Badge,
-  Box,
   Button,
   Container,
   Group,
@@ -26,6 +25,7 @@ import {
 import { useLocalePath } from '@/application/i18n/use-locale';
 import {
   fetchPlaces as listPlaces,
+  PLACE_COVER_PLACEHOLDER,
   placeCover,
   placeLabel,
   placeTypeLabels as PLACE_TYPE_LABELS,
@@ -78,6 +78,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 function PlaceRow({ place }: { place: Place }) {
   const lp = useLocalePath();
   const cover = placeCover(place);
+  const thumbSrc = displayImageUrl(cover?.url ?? PLACE_COVER_PLACEHOLDER, {
+    width: 240,
+  });
   return (
     <Anchor
       component={Link}
@@ -87,20 +90,16 @@ function PlaceRow({ place }: { place: Place }) {
       py={12}
       style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}
     >
-      {cover ? (
-        <Image
-          src={displayImageUrl(cover.url, { width: 240 })}
-          alt={place.name}
-          w={THUMB}
-          h={THUMB}
-          radius={12}
-          fit="cover"
-          loading="lazy"
-          style={{ flexShrink: 0 }}
-        />
-      ) : (
-        <Box w={THUMB} h={THUMB} bg="gray.2" style={{ borderRadius: 12, flexShrink: 0 }} />
-      )}
+      <Image
+        src={thumbSrc}
+        alt={place.name}
+        w={THUMB}
+        h={THUMB}
+        radius={12}
+        fit="cover"
+        loading="lazy"
+        style={{ flexShrink: 0 }}
+      />
       <Stack gap={2} style={{ minWidth: 0 }}>
         <Text component="h2" fz={{ base: 15, sm: 17 }} fw={600} lh={1.3} m={0}>
           {place.name}

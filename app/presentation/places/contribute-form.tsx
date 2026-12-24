@@ -201,8 +201,8 @@ export function ContributeForm({
   }, [regionId]);
 
   async function submit() {
-    if (mode !== 'photo' && (!name.trim() || !description.trim())) {
-      setError('Nama dan deskripsi wajib diisi.');
+    if (mode !== 'photo' && !name.trim()) {
+      setError('Nama wajib diisi.');
       return;
     }
     setBusy(true);
@@ -319,7 +319,7 @@ export function ContributeForm({
                 <Select label="Jenis" description="Opsional" data={TYPES} value={type} onChange={setType} clearable />
                 <Textarea
                   label="Deskripsi"
-                  required
+                  description="Opsional"
                   minRows={4}
                   value={description}
                   onChange={(e) => setDescription(e.currentTarget.value)}

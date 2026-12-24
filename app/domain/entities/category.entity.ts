@@ -1,4 +1,4 @@
-/** Kategori/glosarium kata (GET /api/v1/categories — list 15-api.md). */
+/** Kategori/glosarium kata (GET /api/v1/categories - list 15-api.md). */
 export interface CategoryOption {
   id: string;
   parent_id: string | null;

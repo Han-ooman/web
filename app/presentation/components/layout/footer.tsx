@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Anchor, Container, Divider, Group, Stack, Text } from '@mantine/core';
+import { Anchor, Box, Container, Divider, Group, Stack, Text } from '@mantine/core';
 import { Heart, ExternalLink, Rss } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from './logo';
@@ -19,18 +19,19 @@ export function Footer() {
       label: t(hub.labelKey),
     })),
     { to: lp('/kontribusi'), label: t('nav_contribute') },
-    { to: lp('/ruang-diskusi'), label: t('nav_ask') },
     { to: lp('/privacy-policy'), label: t('nav_privacy') },
   ];
 
   return (
-    <Container size="md" py="md" component="footer">
+    <Box component="footer" className="app-footer">
+    <Container size="lg" py="md">
       <Stack gap="sm" align="center">
         <Anchor
           component={Link}
           to={lp('/')}
           underline="never"
           aria-label={t('nav_homeAria')}
+          style={{ cursor: 'pointer' }}
         >
           <Group gap="xs" justify="center">
             <Logo h={28} />
@@ -128,5 +129,6 @@ export function Footer() {
         </Group>
       </Stack>
     </Container>
+    </Box>
   );
 }

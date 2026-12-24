@@ -34,6 +34,7 @@ export function Logo({ h, eager }: LogoProps) {
         fit="contain"
         decoding="async"
         lightHidden
+        style={{ cursor: 'pointer' }}
         {...loadProps}
       />
       <Image
@@ -44,6 +45,7 @@ export function Logo({ h, eager }: LogoProps) {
         fit="contain"
         decoding="async"
         darkHidden
+        style={{ cursor: 'pointer' }}
         {...loadProps}
       />
     </>

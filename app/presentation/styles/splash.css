@@ -1,0 +1,45 @@
+.sk-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #fff5da, #fffdfa 65%);
+  transition: opacity 200ms ease;
+  /* Tetap buka halaman jika JavaScript berhenti sebelum hidrasi selesai. */
+  animation: sk-uncover 200ms 3s forwards;
+}
+
+[data-mantine-color-scheme='dark'] .sk-splash {
+  background: radial-gradient(circle at center, #223956, #0c182c 65%);
+}
+
+.sk-splash[hidden] { display: none; }
+.sk-splash-logo, .sk-splash-stage { grid-area: 1 / 1; }
+.sk-splash-logo {
+  animation: sk-arrive 420ms ease-out both;
+  transition: opacity 160ms;
+}
+.sk-splash-stage {
+  width: min(78vw, 64vh, 320px);
+  aspect-ratio: 1;
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+
+.sk-splash[data-mascot] .sk-splash-logo { opacity: 0; animation: none; }
+.sk-splash[data-mascot] .sk-splash-stage { opacity: 1; }
+.sk-splash[data-exit] { opacity: 0; pointer-events: none; }
+
+@keyframes sk-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sk-uncover {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .sk-splash { display: none; }
+}

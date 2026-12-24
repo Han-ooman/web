@@ -42,6 +42,7 @@ export function meta({ params }: Route.MetaArgs) {
     description: t('event_photosGalleryDescription'),
     path: localePath(locale, `/acara/${encodeURIComponent(slug)}/foto`),
     locale,
+    noindexAlways: true,
   });
 }
 
