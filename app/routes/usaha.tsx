@@ -19,6 +19,9 @@ import { Search, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/usaha';
 import { buildMetaTags } from '@/application/utils/seo';
+import { buildUsahaListJsonLd } from '@/application/utils/usaha-seo';
+import { usahaSeoLabels } from '@/application/utils/usaha-seo-labels';
+import { env } from '@/infrastructure/config/env';
 import {
   DEFAULT_LOCALE,
   isAppLocale,
@@ -29,16 +32,29 @@ import { useLocalePath } from '@/application/i18n/use-locale';
 import { fetchUsahaCategories, fetchUsahas } from '@/domain/usaha';
 import { UsahaCard } from '@/presentation/usaha/usaha-card';
 
-export function meta({ params }: Route.MetaArgs) {
+export function meta({ params, loaderData }: Route.MetaArgs) {
   const locale = isAppLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
   const t = getFixedT(locale);
-  return buildMetaTags({
-    title: t('usaha_seoTitle'),
-    description: t('usaha_seoDescription'),
-    keywords: t('usaha_seoKeywords'),
-    path: localePath(locale, '/usaha'),
-    locale,
-  });
+  return [
+    ...buildMetaTags({
+      title: t('usaha_seoTitle'),
+      description: t('usaha_seoDescription'),
+      keywords: t('usaha_seoKeywords'),
+      path: localePath(locale, '/usaha'),
+      locale,
+    }),
+    ...(env.isProd && loaderData?.usahas?.length
+      ? [
+          {
+            'script:ld+json': buildUsahaListJsonLd(
+              loaderData.usahas,
+              usahaSeoLabels(locale),
+              locale,
+            ),
+          },
+        ]
+      : []),
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

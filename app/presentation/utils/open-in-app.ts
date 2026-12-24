@@ -4,7 +4,7 @@
  */
 
 const MOBILE_RE = /iPhone|iPod|iPad|Android/i;
-/** Browser dalam chat (WhatsApp, FB, IG, dll.) — Universal Link jarang jalan. */
+/** Browser dalam chat (WhatsApp, FB, IG, dll.) - Universal Link jarang jalan. */
 const IN_APP_BROWSER_RE =
   /WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|Telegram|Snapchat/i;
 

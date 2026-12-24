@@ -4,6 +4,7 @@ import {
   Anchor,
   Box,
   Button,
+  Card,
   Container,
   Divider,
   Group,
@@ -227,24 +228,16 @@ export default function WordsPage() {
         </Stack>
 
         {/* Items Section */}
-        {isLoading && items.length > 0 ? (
-          <WordListSkeleton count={6} />
-        ) : items.length > 0 ? (
+        {items.length > 0 ? (
+          <Card withBorder radius="lg" padding="md">
+          {isLoading ? (
+            <WordListSkeleton count={6} />
+          ) : (
           <Stack gap="xl">
             {groupKeys.map((groupLetter) => (
               <Stack key={groupLetter} gap="sm">
-                <Group
-                  gap="xs"
-                  pt="xs"
-                  pb={4}
-                  style={{
-                    position: 'sticky',
-                    top: 60,
-                    zIndex: 10,
-                    background: 'var(--mantine-color-body)',
-                  }}
-                >
-                  <ThemeIcon size="sm" variant="filled" radius="sm" fw={700}>
+                <Group gap="xs" pb={4}>
+                  <ThemeIcon size="lg" variant="light" radius="md" fw={600}>
                     {groupLetter}
                   </ThemeIcon>
                   <Text size="xs" c="dimmed" fw={500}>
@@ -283,6 +276,8 @@ export default function WordsPage() {
               </Group>
             )}
           </Stack>
+          )}
+          </Card>
         ) : (
           <Stack align="center" gap="sm" py={48} maw={420} mx="auto">
             <ThemeIcon size={52} variant="light" color="gray" radius="xl">

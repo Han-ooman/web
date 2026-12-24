@@ -21,6 +21,7 @@ import {
   AnalyticsEvents,
   trackEvent,
 } from '@/infrastructure/analytics/analytics';
+import { eventTimeToIso } from '@/application/utils/formatters';
 import { formError } from '@/application/utils/form-error';
 import { fetchEventCategories } from '@/domain/events';
 import { inSambas, PlaceMap } from '@/presentation/places/place-map';
@@ -93,38 +94,32 @@ export function EventContributeForm() {
   }, []);
 
   useEffect(() => {
-    if (!regionId) {
-      setVillages([]);
-      return;
-    }
+    if (!regionId) return;
+    let active = true;
     void apiClient<{ items: Array<{ id: string; name: string }> }>(
       `/regions?type=desa&parent_id=${encodeURIComponent(regionId)}&limit=200`,
     )
       .then((res) => {
+        if (!active) return;
         setVillages(res.data.items.map((row) => ({ value: row.id, label: row.name })));
       })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [regionId]);
-
-  function combineLocal(date: string, time: string): string | null {
-    if (!date) return null;
-    const hm = time.trim() || '00:00';
-    const dt = new Date(`${date}T${hm}:00`);
-    if (Number.isNaN(dt.getTime())) return null;
-    return dt.toISOString();
-  }
 
   async function submit() {
     if (!name.trim() || !categoryId || !startDate) {
       setError(t('event_contributeRequired'));
       return;
     }
-    const startsIso = combineLocal(startDate, startTime);
+    const startsIso = eventTimeToIso(startDate, startTime);
     if (!startsIso) {
       setError(t('event_contributeRequired'));
       return;
     }
-    const endsIso = endDate ? combineLocal(endDate, endTime) : null;
+    const endsIso = endDate ? eventTimeToIso(endDate, endTime) : null;
     if (endDate && !endsIso) {
       setError(t('event_contributeRequired'));
       return;
@@ -241,7 +236,7 @@ export function EventContributeForm() {
               />
               <TextInput
                 type="time"
-                label={t('event_contributeFieldStartsTime')}
+                label={t('event_contributeFieldStartsTime') + ' (WIB)'}
                 description={t('event_contributeFieldOptional')}
                 value={startTime}
                 onChange={(e) => setStartTime(e.currentTarget.value)}
@@ -257,7 +252,7 @@ export function EventContributeForm() {
               />
               <TextInput
                 type="time"
-                label={t('event_contributeFieldEndsTime')}
+                label={t('event_contributeFieldEndsTime') + ' (WIB)'}
                 description={t('event_contributeFieldOptional')}
                 value={endTime}
                 onChange={(e) => setEndTime(e.currentTarget.value)}
@@ -275,6 +270,8 @@ export function EventContributeForm() {
                 data={regions}
                 value={regionId}
                 onChange={(value) => {
+                  if (value === regionId) return;
+                  setVillages([]);
                   setRegionId(value);
                   setVillageId(null);
                 }}

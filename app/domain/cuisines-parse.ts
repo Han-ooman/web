@@ -42,6 +42,8 @@ export interface Cuisine {
   servingSuggestion?: string;
   sources: CuisineSource[];
   related: ContentRelatedLink[];
+  /** ISO 8601 dari API (`updated_at`). CDN tidak membawa tanggal. */
+  updatedAt?: string | null;
 }
 
 function str(v: unknown): string | null {
@@ -87,6 +89,10 @@ function parseSource(raw: unknown): CuisineSource | null {
   };
 }
 
+function isoDateOrNull(v: unknown): string | null {
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : null;
+}
+
 /** Item bentuk CDN. Item rusak (field wajib absen) -> null. */
 export function parseCuisine(raw: unknown): Cuisine | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -127,6 +133,7 @@ export function parseCuisine(raw: unknown): Cuisine | null {
     servingSuggestion: str(r.servingSuggestion) ?? undefined,
     sources,
     related: [],
+    updatedAt: isoDateOrNull(r.updatedAt),
   };
 }
 
@@ -155,6 +162,7 @@ export function parseApiCuisine(raw: unknown): Cuisine | null {
     ingredients: r.ingredients,
     tags: r.tags,
     servingSuggestion: r.serving_suggestion,
+    updatedAt: r.updated_at,
     images: Array.isArray(r.images)
       ? r.images.map((img) => {
           if (typeof img !== 'object' || img === null) return img;

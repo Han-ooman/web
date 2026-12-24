@@ -100,11 +100,17 @@ export function meta({ params, loaderData }: Route.MetaArgs) {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const slug = params.slug?.trim();
-  if (!slug || slug.length > 400) return { usaha: null };
+  if (!slug || slug.length > 400) {
+    throw new Response('Usaha tidak ditemukan', { status: 404 });
+  }
   const usaha = await fetchUsahaBySlug(slug, request.signal).catch(() => {
     throw new Response('Gagal memuat data usaha', { status: 503 });
   });
-  if (!usaha) return { usaha: null };
+  // Soft-200 + noindex → bucket GSC "Excluded by noindex". Pakai 404
+  // seperti kuliner/ensiklopedia/kata.
+  if (!usaha) {
+    throw new Response('Usaha tidak ditemukan', { status: 404 });
+  }
   // Kontak dan koordinat tidak boleh ikut ke HTML (payload loader ikut ter-serialize).
   return {
     usaha: {

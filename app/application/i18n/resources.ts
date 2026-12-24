@@ -1,11 +1,13 @@
 import type { Resource } from 'i18next';
 import id from './locales/id.json';
-import idSbs from './locales/id-SBS.json';
 
-/** Satu namespace `translation` per locale; key ber-prefix (home_*, faq_*, …). */
+/**
+ * Sementara: `id-SBS` memakai katalog `id` sama hingga `locales/id-SBS.json`
+ * 1:1 lengkap. Balik: import idSbs dan `'id-SBS': { translation: idSbs }`.
+ */
 export const i18nResources = {
   id: { translation: id },
-  'id-SBS': { translation: idSbs },
+  'id-SBS': { translation: id },
 } satisfies Resource;
 
 export const I18N_DEFAULT_NS = 'translation' as const;

@@ -1,0 +1,2231 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Kamus Digital Sambas-Indonesia API",
+    "version": "1.0.0",
+    "description": "API publik untuk membaca kamus Melayu Sambas. Tanpa login. Batas 100 permintaan per menit per IP."
+  },
+  "components": {},
+  "paths": {
+    "/api/v1/words": {
+      "get": {
+        "tags": [
+          "Kamus"
+        ],
+        "summary": "Daftar kata published, urut lemma",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query",
+            "description": "Teks yang dicari."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]$"
+            },
+            "required": false,
+            "name": "letter",
+            "in": "query",
+            "description": "Satu huruf A-Z. Menyaring lemma yang diawali huruf itu."
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query",
+            "description": "Jumlah hasil, 1 sampai 100.",
+            "example": 10
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query",
+            "description": "Lanjutkan halaman dari next_cursor respons sebelumnya."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "word",
+                "idiom",
+                "peribahasa",
+                "ungkapan"
+              ]
+            },
+            "required": false,
+            "name": "word_type",
+            "in": "query",
+            "description": "Jenis entri. Kosongkan untuk semua."
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "is_verified",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "reference_eligible",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 540
+            },
+            "required": false,
+            "name": "categories",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_audio",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_image",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_example",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_pronunciation",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kata urut lemma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "lemma": {
+                            "type": "string"
+                          },
+                          "language_id": {
+                            "type": "string"
+                          },
+                          "language_code": {
+                            "type": "string"
+                          },
+                          "word_type": {
+                            "type": "string",
+                            "enum": [
+                              "word",
+                              "idiom",
+                              "peribahasa",
+                              "ungkapan"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "pending_review",
+                              "published",
+                              "rejected",
+                              "taken_down"
+                            ]
+                          },
+                          "is_verified": {
+                            "type": "boolean"
+                          },
+                          "matched_translation": {
+                            "type": "string"
+                          },
+                          "matched_variant": {
+                            "type": "string"
+                          },
+                          "match_type": {
+                            "type": "string",
+                            "enum": [
+                              "direct",
+                              "related_group"
+                            ]
+                          },
+                          "sense": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "lemma",
+                          "language_id",
+                          "language_code",
+                          "word_type",
+                          "status",
+                          "is_verified"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        },
+                        "search_miss_id": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "limit",
+                        "next_cursor",
+                        "has_more"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "message"
+                            ]
+                          }
+                        },
+                        {
+                          "nullable": true
+                        }
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error_code",
+                    "message",
+                    "details"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/search": {
+      "get": {
+        "tags": [
+          "Kamus"
+        ],
+        "summary": "Cari kata published",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query",
+            "description": "Teks yang dicari.",
+            "example": "cawan"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query",
+            "description": "Jumlah hasil, 1 sampai 100.",
+            "example": 5
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query",
+            "description": "Lanjutkan halaman dari next_cursor respons sebelumnya."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "lemma",
+                "translation"
+              ],
+              "default": "lemma"
+            },
+            "required": false,
+            "name": "search_in",
+            "in": "query",
+            "description": "lemma mencari kata Sambas. translation mencari dari bahasa Indonesia."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 26,
+              "maxLength": 26
+            },
+            "required": false,
+            "name": "translation_language_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "word",
+                "idiom",
+                "peribahasa",
+                "ungkapan"
+              ]
+            },
+            "required": false,
+            "name": "word_type",
+            "in": "query",
+            "description": "Jenis entri. Kosongkan untuk semua."
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "is_verified",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "record_miss",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 540
+            },
+            "required": false,
+            "name": "categories",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_audio",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_image",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_example",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "nullable": true
+            },
+            "required": false,
+            "name": "has_pronunciation",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasil pencarian",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "lemma": {
+                            "type": "string"
+                          },
+                          "language_id": {
+                            "type": "string"
+                          },
+                          "language_code": {
+                            "type": "string"
+                          },
+                          "word_type": {
+                            "type": "string",
+                            "enum": [
+                              "word",
+                              "idiom",
+                              "peribahasa",
+                              "ungkapan"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "draft",
+                              "pending_review",
+                              "published",
+                              "rejected",
+                              "taken_down"
+                            ]
+                          },
+                          "is_verified": {
+                            "type": "boolean"
+                          },
+                          "matched_translation": {
+                            "type": "string"
+                          },
+                          "matched_variant": {
+                            "type": "string"
+                          },
+                          "match_type": {
+                            "type": "string",
+                            "enum": [
+                              "direct",
+                              "related_group"
+                            ]
+                          },
+                          "sense": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "lemma",
+                          "language_id",
+                          "language_code",
+                          "word_type",
+                          "status",
+                          "is_verified"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        },
+                        "search_miss_id": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "limit",
+                        "next_cursor",
+                        "has_more"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "message"
+                            ]
+                          }
+                        },
+                        {
+                          "nullable": true
+                        }
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error_code",
+                    "message",
+                    "details"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/lemma/{lemma}": {
+      "get": {
+        "tags": [
+          "Kamus"
+        ],
+        "summary": "Detail kata dari lemma",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true,
+            "name": "lemma",
+            "in": "path",
+            "description": "Lemma persis, contoh cawan.",
+            "example": "cawan"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 26
+            },
+            "required": false,
+            "name": "meaning",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false",
+                "yes",
+                "no"
+              ]
+            },
+            "required": false,
+            "name": "include_unverified",
+            "in": "query",
+            "description": "true ikut menampilkan makna yang belum diverifikasi."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail kata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "lemma": {
+                          "type": "string"
+                        },
+                        "lemma_allows_comma": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "language_id": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "word_type": {
+                          "type": "string",
+                          "enum": [
+                            "word",
+                            "idiom",
+                            "peribahasa",
+                            "ungkapan"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "pending_review",
+                            "published",
+                            "rejected",
+                            "taken_down"
+                          ]
+                        },
+                        "is_verified": {
+                          "type": "boolean"
+                        },
+                        "is_corrected": {
+                          "type": "boolean"
+                        },
+                        "self_verified": {
+                          "type": "boolean"
+                        },
+                        "created_by": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "username": {
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "display_name",
+                            "role"
+                          ]
+                        },
+                        "verified_by": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "username": {
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "display_name",
+                            "role"
+                          ]
+                        },
+                        "verified_at": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "meanings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "word_class": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "alias": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "parent_id": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "code",
+                                  "name",
+                                  "alias",
+                                  "description",
+                                  "parent_id"
+                                ]
+                              },
+                              "inherited_from_meaning_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "definition": {
+                                "type": "string"
+                              },
+                              "is_have_definition": {
+                                "type": "boolean"
+                              },
+                              "is_have_translation": {
+                                "type": "boolean"
+                              },
+                              "meaning_source": {
+                                "type": "string",
+                                "enum": [
+                                  "manual",
+                                  "kbbi",
+                                  "kbbi_edited"
+                                ],
+                                "default": "manual"
+                              },
+                              "order_index": {
+                                "type": "integer"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language_id": {
+                                      "type": "string"
+                                    },
+                                    "translation_text": {
+                                      "type": "string"
+                                    },
+                                    "translation_type": {
+                                      "type": "string"
+                                    },
+                                    "translation_allows_comma": {
+                                      "type": "boolean",
+                                      "default": false
+                                    }
+                                  },
+                                  "required": [
+                                    "language_id",
+                                    "translation_text",
+                                    "translation_type"
+                                  ]
+                                }
+                              },
+                              "examples": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "source_language_id": {
+                                      "type": "string"
+                                    },
+                                    "source_sentence": {
+                                      "type": "string"
+                                    },
+                                    "target_language_id": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "target_sentence": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "source_type": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "audios": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "dialect_id": {
+                                            "type": "string",
+                                            "nullable": true
+                                          },
+                                          "speaker_name": {
+                                            "type": "string",
+                                            "nullable": true
+                                          },
+                                          "duration_ms": {
+                                            "type": "integer",
+                                            "nullable": true
+                                          },
+                                          "is_primary": {
+                                            "type": "boolean"
+                                          },
+                                          "mime_type": {
+                                            "type": "string"
+                                          },
+                                          "is_verified": {
+                                            "type": "boolean",
+                                            "default": true
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "url",
+                                          "dialect_id",
+                                          "speaker_name",
+                                          "duration_ms",
+                                          "is_primary",
+                                          "mime_type"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "source_language_id",
+                                    "source_sentence",
+                                    "target_language_id",
+                                    "target_sentence",
+                                    "source_type",
+                                    "audios"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "word_class",
+                              "inherited_from_meaning_id",
+                              "definition",
+                              "is_have_definition",
+                              "is_have_translation",
+                              "order_index",
+                              "translations",
+                              "examples"
+                            ]
+                          }
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "pronunciations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "notation": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "notation",
+                              "value",
+                              "dialect_id"
+                            ]
+                          }
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "provider_file_id": {
+                                "type": "string"
+                              },
+                              "sha": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "alt_text": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "is_primary": {
+                                "type": "boolean"
+                              },
+                              "source_jinye_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "attribution": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "license": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  "license_url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "maxLength": 60
+                                  },
+                                  "provider": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "provider"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "provider_file_id",
+                              "alt_text",
+                              "is_primary"
+                            ]
+                          }
+                        },
+                        "audios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "speaker_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "duration_ms": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "is_primary": {
+                                "type": "boolean"
+                              },
+                              "mime_type": {
+                                "type": "string"
+                              },
+                              "is_verified": {
+                                "type": "boolean",
+                                "default": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "dialect_id",
+                              "speaker_name",
+                              "duration_ms",
+                              "is_primary",
+                              "mime_type"
+                            ]
+                          }
+                        },
+                        "related_words": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "word_id": {
+                                "type": "string"
+                              },
+                              "lemma": {
+                                "type": "string"
+                              },
+                              "relation_type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "word_id",
+                              "lemma",
+                              "relation_type"
+                            ]
+                          }
+                        },
+                        "appears_in": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "word_id": {
+                                "type": "string"
+                              },
+                              "lemma": {
+                                "type": "string"
+                              },
+                              "relation_type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "word_id",
+                              "lemma",
+                              "relation_type"
+                            ]
+                          }
+                        },
+                        "appears_in_karya": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "karya_slug": {
+                                "type": "string"
+                              },
+                              "karya_title": {
+                                "type": "string"
+                              },
+                              "excerpt_id": {
+                                "type": "string"
+                              },
+                              "excerpt_kind": {
+                                "type": "string"
+                              },
+                              "start": {
+                                "type": "number"
+                              },
+                              "end": {
+                                "type": "number"
+                              },
+                              "snippet": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "karya_slug",
+                              "karya_title",
+                              "excerpt_id",
+                              "excerpt_kind",
+                              "start",
+                              "end",
+                              "snippet"
+                            ]
+                          }
+                        },
+                        "meaning_groups": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "group_id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "members": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "word_id": {
+                                      "type": "string"
+                                    },
+                                    "lemma": {
+                                      "type": "string"
+                                    },
+                                    "notes": {
+                                      "type": "string",
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "word_id",
+                                    "lemma",
+                                    "notes"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "group_id",
+                              "name",
+                              "description",
+                              "members"
+                            ]
+                          }
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "form": {
+                                "type": "string"
+                              },
+                              "variant_type": {
+                                "type": "string"
+                              },
+                              "affix_type": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "affix_value": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "notes": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "form",
+                              "variant_type",
+                              "affix_type",
+                              "affix_value",
+                              "dialect_id",
+                              "notes"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "lemma",
+                        "language_id",
+                        "notes",
+                        "word_type",
+                        "status",
+                        "is_verified",
+                        "is_corrected",
+                        "self_verified",
+                        "created_by",
+                        "verified_by",
+                        "verified_at",
+                        "meanings",
+                        "categories",
+                        "pronunciations",
+                        "images",
+                        "audios",
+                        "related_words",
+                        "appears_in",
+                        "variants"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kata tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "message"
+                            ]
+                          }
+                        },
+                        {
+                          "nullable": true
+                        }
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error_code",
+                    "message",
+                    "details"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/{id}": {
+      "get": {
+        "tags": [
+          "Kamus"
+        ],
+        "summary": "Detail kata dari id",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 26,
+              "maxLength": 26
+            },
+            "required": true,
+            "name": "id",
+            "in": "path",
+            "description": "Id kata.",
+            "example": "01M36WRCAMFDYATX8C9CA5NZM5"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 26
+            },
+            "required": false,
+            "name": "meaning",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false",
+                "yes",
+                "no"
+              ]
+            },
+            "required": false,
+            "name": "include_unverified",
+            "in": "query",
+            "description": "true ikut menampilkan makna yang belum diverifikasi."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail kata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "lemma": {
+                          "type": "string"
+                        },
+                        "lemma_allows_comma": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "language_id": {
+                          "type": "string"
+                        },
+                        "notes": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "word_type": {
+                          "type": "string",
+                          "enum": [
+                            "word",
+                            "idiom",
+                            "peribahasa",
+                            "ungkapan"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "pending_review",
+                            "published",
+                            "rejected",
+                            "taken_down"
+                          ]
+                        },
+                        "is_verified": {
+                          "type": "boolean"
+                        },
+                        "is_corrected": {
+                          "type": "boolean"
+                        },
+                        "self_verified": {
+                          "type": "boolean"
+                        },
+                        "created_by": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "username": {
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "display_name",
+                            "role"
+                          ]
+                        },
+                        "verified_by": {
+                          "type": "object",
+                          "nullable": true,
+                          "properties": {
+                            "username": {
+                              "type": "string"
+                            },
+                            "display_name": {
+                              "type": "string"
+                            },
+                            "role": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "username",
+                            "display_name",
+                            "role"
+                          ]
+                        },
+                        "verified_at": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "meanings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "word_class": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "alias": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "nullable": true
+                                  },
+                                  "parent_id": {
+                                    "type": "string",
+                                    "nullable": true
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "code",
+                                  "name",
+                                  "alias",
+                                  "description",
+                                  "parent_id"
+                                ]
+                              },
+                              "inherited_from_meaning_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "definition": {
+                                "type": "string"
+                              },
+                              "is_have_definition": {
+                                "type": "boolean"
+                              },
+                              "is_have_translation": {
+                                "type": "boolean"
+                              },
+                              "meaning_source": {
+                                "type": "string",
+                                "enum": [
+                                  "manual",
+                                  "kbbi",
+                                  "kbbi_edited"
+                                ],
+                                "default": "manual"
+                              },
+                              "order_index": {
+                                "type": "integer"
+                              },
+                              "translations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "language_id": {
+                                      "type": "string"
+                                    },
+                                    "translation_text": {
+                                      "type": "string"
+                                    },
+                                    "translation_type": {
+                                      "type": "string"
+                                    },
+                                    "translation_allows_comma": {
+                                      "type": "boolean",
+                                      "default": false
+                                    }
+                                  },
+                                  "required": [
+                                    "language_id",
+                                    "translation_text",
+                                    "translation_type"
+                                  ]
+                                }
+                              },
+                              "examples": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "source_language_id": {
+                                      "type": "string"
+                                    },
+                                    "source_sentence": {
+                                      "type": "string"
+                                    },
+                                    "target_language_id": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "target_sentence": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "source_type": {
+                                      "type": "string",
+                                      "nullable": true
+                                    },
+                                    "audios": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "dialect_id": {
+                                            "type": "string",
+                                            "nullable": true
+                                          },
+                                          "speaker_name": {
+                                            "type": "string",
+                                            "nullable": true
+                                          },
+                                          "duration_ms": {
+                                            "type": "integer",
+                                            "nullable": true
+                                          },
+                                          "is_primary": {
+                                            "type": "boolean"
+                                          },
+                                          "mime_type": {
+                                            "type": "string"
+                                          },
+                                          "is_verified": {
+                                            "type": "boolean",
+                                            "default": true
+                                          }
+                                        },
+                                        "required": [
+                                          "id",
+                                          "url",
+                                          "dialect_id",
+                                          "speaker_name",
+                                          "duration_ms",
+                                          "is_primary",
+                                          "mime_type"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "source_language_id",
+                                    "source_sentence",
+                                    "target_language_id",
+                                    "target_sentence",
+                                    "source_type",
+                                    "audios"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "word_class",
+                              "inherited_from_meaning_id",
+                              "definition",
+                              "is_have_definition",
+                              "is_have_translation",
+                              "order_index",
+                              "translations",
+                              "examples"
+                            ]
+                          }
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "pronunciations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "notation": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "notation",
+                              "value",
+                              "dialect_id"
+                            ]
+                          }
+                        },
+                        "images": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "provider_file_id": {
+                                "type": "string"
+                              },
+                              "sha": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "alt_text": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "is_primary": {
+                                "type": "boolean"
+                              },
+                              "source_jinye_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "attribution": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                  "name": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "license": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  "license_url": {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "maxLength": 60
+                                  },
+                                  "provider": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "name",
+                                  "provider"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "provider_file_id",
+                              "alt_text",
+                              "is_primary"
+                            ]
+                          }
+                        },
+                        "audios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "speaker_name": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "duration_ms": {
+                                "type": "integer",
+                                "nullable": true
+                              },
+                              "is_primary": {
+                                "type": "boolean"
+                              },
+                              "mime_type": {
+                                "type": "string"
+                              },
+                              "is_verified": {
+                                "type": "boolean",
+                                "default": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "dialect_id",
+                              "speaker_name",
+                              "duration_ms",
+                              "is_primary",
+                              "mime_type"
+                            ]
+                          }
+                        },
+                        "related_words": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "word_id": {
+                                "type": "string"
+                              },
+                              "lemma": {
+                                "type": "string"
+                              },
+                              "relation_type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "word_id",
+                              "lemma",
+                              "relation_type"
+                            ]
+                          }
+                        },
+                        "appears_in": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "word_id": {
+                                "type": "string"
+                              },
+                              "lemma": {
+                                "type": "string"
+                              },
+                              "relation_type": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "word_id",
+                              "lemma",
+                              "relation_type"
+                            ]
+                          }
+                        },
+                        "appears_in_karya": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "karya_slug": {
+                                "type": "string"
+                              },
+                              "karya_title": {
+                                "type": "string"
+                              },
+                              "excerpt_id": {
+                                "type": "string"
+                              },
+                              "excerpt_kind": {
+                                "type": "string"
+                              },
+                              "start": {
+                                "type": "number"
+                              },
+                              "end": {
+                                "type": "number"
+                              },
+                              "snippet": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "karya_slug",
+                              "karya_title",
+                              "excerpt_id",
+                              "excerpt_kind",
+                              "start",
+                              "end",
+                              "snippet"
+                            ]
+                          }
+                        },
+                        "meaning_groups": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "group_id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "members": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "word_id": {
+                                      "type": "string"
+                                    },
+                                    "lemma": {
+                                      "type": "string"
+                                    },
+                                    "notes": {
+                                      "type": "string",
+                                      "nullable": true
+                                    }
+                                  },
+                                  "required": [
+                                    "word_id",
+                                    "lemma",
+                                    "notes"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "group_id",
+                              "name",
+                              "description",
+                              "members"
+                            ]
+                          }
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "form": {
+                                "type": "string"
+                              },
+                              "variant_type": {
+                                "type": "string"
+                              },
+                              "affix_type": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "affix_value": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "dialect_id": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "notes": {
+                                "type": "string",
+                                "nullable": true
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "form",
+                              "variant_type",
+                              "affix_type",
+                              "affix_value",
+                              "dialect_id",
+                              "notes"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "lemma",
+                        "language_id",
+                        "notes",
+                        "word_type",
+                        "status",
+                        "is_verified",
+                        "is_corrected",
+                        "self_verified",
+                        "created_by",
+                        "verified_by",
+                        "verified_at",
+                        "meanings",
+                        "categories",
+                        "pronunciations",
+                        "images",
+                        "audios",
+                        "related_words",
+                        "appears_in",
+                        "variants"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Kata tidak ditemukan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "message": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "field",
+                              "message"
+                            ]
+                          }
+                        },
+                        {
+                          "nullable": true
+                        }
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "error_code",
+                    "message",
+                    "details"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.sambasku.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Kamus",
+      "description": "Baca kata published. Tanpa login. Batas 100 permintaan per menit per IP."
+    }
+  ]
+}

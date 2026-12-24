@@ -96,6 +96,24 @@ export async function listLatestWords(
   });
 }
 
+/** Sama dengan `cards.wotd.imageUrl` di data/home.json. */
+export const WOTD_COVER_FALLBACK =
+  'https://cdn.jsdelivr.net/gh/sambasku/data@main/assets/wotd_cover.webp';
+
+/** Cover aktif admin, lalu gambar cadangan yang dipakai mobile. */
+export async function getWotdCoverUrl(signal?: AbortSignal): Promise<string> {
+  try {
+    const res = await apiClient<{ wotd_url: string | null }>(
+      '/about/profile-covers',
+      { signal },
+    );
+    const url = res.data?.wotd_url?.trim();
+    return url ? url : WOTD_COVER_FALLBACK;
+  } catch {
+    return WOTD_COVER_FALLBACK;
+  }
+}
+
 export async function getWordOfDay(signal?: AbortSignal): Promise<WordOfTheDay> {
   try {
     const res = await apiClient<WordDetail & { date: string; is_new_this_week: boolean }>(

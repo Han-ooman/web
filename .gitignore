@@ -12,3 +12,6 @@ tsconfig.tsbuildinfo
 .env.*
 !.env.*.example
 .DS_Store
+
+# graphify index (generated lokal; jangan commit)
+graphify-out/

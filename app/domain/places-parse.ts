@@ -60,6 +60,8 @@ export interface Place {
   /** Tautan lintas fitur dari `content_links` (+ kartu geo di `related` wire). */
   contentRelated: ContentRelatedLink[];
   sources: PlaceSource[];
+  /** ISO 8601 (wire API: unix detik). Kosong bila API tidak mengirim. */
+  updatedAt?: string | null;
 }
 
 export interface ApiImage {
@@ -105,6 +107,21 @@ export interface ApiPlace {
     license?: string | null;
     license_url?: string | null;
   }>;
+  /** Unix detik (place.controller `serializePlace`). */
+  updated_at?: number | string | null;
+}
+
+/**
+ * `updated_at` tempat dikirim API sebagai unix detik; ISO tetap diterima.
+ * Nilai rusak -> null supaya `lastmod` sitemap tidak bohong.
+ */
+export function placeUpdatedAtIso(raw: number | string | null | undefined): string | null {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return null;
+    return new Date(raw * 1000).toISOString();
+  }
+  if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) return raw;
+  return null;
 }
 
 export function mapPlace(row: ApiPlace): Place {
@@ -155,12 +172,17 @@ export function mapPlace(row: ApiPlace): Place {
       license: s.license ?? undefined,
       licenseUrl: s.license_url ?? undefined,
     })),
+    updatedAt: placeUpdatedAtIso(row.updated_at),
   };
 }
 
 export function placeCover(p: Place): PlaceImage | null {
   return p.images.find((i) => i.isMain) ?? p.images[0] ?? null;
 }
+
+/** Cover fallback UI saat tempat belum punya foto (web#132). */
+export const PLACE_COVER_PLACEHOLDER =
+  'https://cdn.jsdelivr.net/gh/sambasku/images@main/assets/places/placeholder.webp';
 
 export const placeTypeLabels: Record<PlaceType, string> = {
   sejarah: 'Sejarah',
@@ -175,6 +197,21 @@ export const placeTypeLabels: Record<PlaceType, string> = {
 /** Label kategori saja (badge detail). Bukan type - supaya tidak dobel dengan placeTypeLabels. */
 export const placeCategoryLabel = (category: string): string =>
   category === 'kuliner' ? 'Kuliner' : category === 'budaya' ? 'Budaya' : 'Wisata';
+
+/**
+ * Label type untuk badge detail kedua, atau null bila tidak perlu ditampilkan.
+ * Kuliner tidak punya type chip; label yang sama dengan kategori (mis. budaya|budaya) dihilangkan.
+ */
+export const placeDetailTypeBadgeLabel = (
+  category: string,
+  type: PlaceType | null,
+): string | null => {
+  if (category === 'kuliner' || type === null) return null;
+  const typeLabel = placeTypeLabels[type];
+  if (!typeLabel) return null;
+  if (typeLabel === placeCategoryLabel(category)) return null;
+  return typeLabel;
+};
 
 /** Label singkat untuk list/kartu: type wisata, atau kategori. */
 export const placeLabel = (p: { category: string; type: PlaceType | null }): string =>

@@ -3,6 +3,12 @@ import type { WordDetail, WordSummary } from "@/domain/entities/word.entity";
 import { pickSafePrimaryImageUrl } from "@/domain/image-content-warnings";
 import { env } from "@/infrastructure/config/env";
 import { getFixedT } from "@/application/i18n/i18n-instance";
+import { uniqueAlternateNames } from "@/application/utils/alternate-names";
+import {
+  endSentence,
+  indonesianTranslations,
+  pickWordSeoDefinition,
+} from "./word-seo-text.ts";
 import {
   DEFAULT_LOCALE,
   type AppLocale,
@@ -136,7 +142,14 @@ export function buildMetaTags({
     { name: "description", content: description },
     ...(keywords ? [{ name: "keywords", content: keywords }] : []),
     ...(noindex
-      ? [{ name: "robots", content: "noindex, nofollow" }]
+      ? [
+          {
+            name: "robots",
+            // Produksi: halaman tipis (search, kata belum diverifikasi) tidak
+            // diindeks tapi tautannya tetap diikuti. Non-produksi: tutup total.
+            content: env.isProd ? "noindex, follow" : "noindex, nofollow",
+          },
+        ]
       : [
           { tagName: "link" as const, rel: "canonical", href: canonical },
           ...buildHreflangLinks(normalizedPath),
@@ -169,13 +182,20 @@ const PLAY_STORE_URL =
 const GITHUB_URL = "https://github.com/sambasku";
 
 /** Hub yang ingin muncul sebagai sitelinks brand, bukan halaman lemma. */
+/**
+ * Hub utama untuk sitelinks Google. Urutan = prioritas: lima menu utama
+ * (Ruang Diskusi, Eksplorasi, Kamus, FAQ, API publik) dulu, baru hub konten.
+ * Dipakai header, footer, kartu beranda, dan JSON-LD SiteNavigationElement
+ * supaya sinyal navigasinya konsisten.
+ */
 export const HOME_NAV_HUBS: ReadonlyArray<{ bare: string; labelKey: string }> = [
+  { bare: "/ruang-diskusi", labelKey: "explore_cardDiskusi" },
   { bare: "/eksplorasi", labelKey: "explore_heading" },
   { bare: "/words", labelKey: "explore_cardWords" },
-  { bare: "/wisata", labelKey: "explore_cardWisata" },
-  { bare: "/kuliner", labelKey: "explore_cardKuliner" },
   { bare: "/faq", labelKey: "nav_faq" },
   { bare: "/api-publik", labelKey: "nav_apiPublik" },
+  { bare: "/wisata", labelKey: "explore_cardWisata" },
+  { bare: "/kuliner", labelKey: "explore_cardKuliner" },
 ];
 
 export function buildHomeJsonLd(localeInput?: string) {
@@ -211,7 +231,11 @@ export function buildHomeJsonLd(localeInput?: string) {
         "@type": "WebSite",
         "@id": websiteId,
         name: t("seo_websiteName"),
-        alternateName: ["SambasKu", env.appName, t("seo_websiteAlternateName")],
+        alternateName: uniqueAlternateNames(t("seo_websiteName"), [
+          "SambasKu",
+          env.appName,
+          t("seo_websiteAlternateName"),
+        ]),
         url: locale === DEFAULT_LOCALE ? defaultHomeUrl : homeUrl,
         description: t("seo_homeDescription"),
         inLanguage: locale,
@@ -249,13 +273,6 @@ function truncateSeo(text: string, max = SEO_DESCRIPTION_MAX): string {
   return `${base}…`;
 }
 
-function firstIndonesianTranslation(word: WordDetail): string | null {
-  const texts = word.meanings[0]?.translations
-    ?.map((tr) => tr.translation_text.trim())
-    .filter(Boolean);
-  return texts?.[0] ?? null;
-}
-
 export function buildWordSeoCopy(
   word: WordDetail,
   localeInput?: string,
@@ -263,16 +280,21 @@ export function buildWordSeoCopy(
   const locale = resolveLocale(localeInput);
   const t = getFixedT(locale);
   const lemma = word.lemma;
-  const firstMeaning = word.meanings[0];
-  const definition =
-    firstMeaning?.definition?.trim() || t("word_seoDescFallbackDefinition");
-  const translation = firstIndonesianTranslation(word);
+  const rawDefinition = word.meanings[0]?.definition?.trim();
+  const translations = indonesianTranslations(word);
+  const translation = translations.join(", ");
 
   const title = t("word_seoTitleTemplate", { lemma });
 
+  const { definition, showTranslation } = pickWordSeoDefinition(
+    rawDefinition,
+    translations,
+    t("word_seoDescFallbackDefinition"),
+  );
+
   const parts = [
-    t("word_seoDescDefinition", { lemma, definition }),
-    translation ? t("word_seoDescTranslation", { translation }) : null,
+    endSentence(t("word_seoDescDefinition", { lemma, definition })),
+    showTranslation ? t("word_seoDescTranslation", { translation }) : null,
     t("word_seoDescSuffix"),
   ].filter(Boolean);
 
@@ -411,7 +433,7 @@ export function buildWordJsonLd(word: WordDetail, localeInput?: string) {
   const locale = resolveLocale(localeInput);
   const t = getFixedT(locale);
   const { description } = buildWordSeoCopy(word, locale);
-  const translation = firstIndonesianTranslation(word);
+  const translation = indonesianTranslations(word, 1)[0] ?? null;
   // Foto kata diutamakan; tanpa foto = kartu OG supaya Google Images punya
   // gambar yang terikat DefinedTerm (og:image meta saja tidak cukup).
   const primaryImage =
@@ -678,6 +700,57 @@ export function buildEncyclopediaArticleJsonLd(
             position: 3,
             name: article.title,
             item: url,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** ItemList halaman daftar ensiklopedia. Hanya judul + URL. */
+export function buildEncyclopediaListJsonLd(
+  articles: readonly { slug: string; title: string }[],
+  localeInput?: string,
+) {
+  const locale = resolveLocale(localeInput);
+  const t = getFixedT(locale);
+  const listUrl = `${env.appUrl}${localePath(locale, "/ensiklopedia")}`;
+  const homeUrl = `${env.appUrl}${localePath(locale, "/")}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${listUrl}#collection`,
+        name: t("encyclopedia_heading"),
+        url: listUrl,
+        inLanguage: locale,
+        isPartOf: { "@id": `${homeUrl}#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: articles.map((article, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: article.title,
+            url: `${env.appUrl}${localePath(locale, `/ensiklopedia/${encodeURIComponent(article.slug)}`)}`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${listUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: t("word_homeCrumb"),
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t("encyclopedia_heading"),
+            item: listUrl,
           },
         ],
       },

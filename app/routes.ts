@@ -78,6 +78,16 @@ export default [
   route("ensiklopedia/:slug", "routes/legacy-redirect.tsx", {
     id: "legacy-ensiklopedia-slug",
   }),
+  // Path lama Inggris /encyclopedia → /ensiklopedia (GSC 404 hygiene)
+  route("encyclopedia", "routes/encyclopedia-redirect.tsx", {
+    id: "legacy-encyclopedia-en",
+  }),
+  route("encyclopedia/usulan", "routes/encyclopedia-redirect.tsx", {
+    id: "legacy-encyclopedia-en-usulan",
+  }),
+  route("encyclopedia/:slug", "routes/encyclopedia-redirect.tsx", {
+    id: "legacy-encyclopedia-en-slug",
+  }),
 
   route(":locale", "routes/locale-layout.tsx", [
     index("routes/home.tsx"),
@@ -122,6 +132,15 @@ export default [
     route("ensiklopedia", "routes/encyclopedia.tsx"),
     route("ensiklopedia/usulan", "routes/encyclopedia.usulan.tsx"),
     route("ensiklopedia/:slug", "routes/encyclopedia.$slug.tsx"),
+    route("encyclopedia", "routes/encyclopedia-redirect.tsx", {
+      id: "locale-legacy-encyclopedia-en",
+    }),
+    route("encyclopedia/usulan", "routes/encyclopedia-redirect.tsx", {
+      id: "locale-legacy-encyclopedia-en-usulan",
+    }),
+    route("encyclopedia/:slug", "routes/encyclopedia-redirect.tsx", {
+      id: "locale-legacy-encyclopedia-en-slug",
+    }),
     route("eksplorasi", "routes/eksplorasi.tsx"),
     route("bejelujur/public/:slug", "routes/bejelujur.public.$slug.tsx"),
     route("users/:username", "routes/users.$username.tsx"),

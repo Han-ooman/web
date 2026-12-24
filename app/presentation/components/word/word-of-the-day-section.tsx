@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Card, Skeleton, Stack, Title } from '@mantine/core';
-import { useTranslation } from 'react-i18next';
-import { getWordOfDay } from '@/application/use-cases/word.use-case';
+import { Card, Skeleton, Stack } from '@mantine/core';
+import {
+  WOTD_COVER_FALLBACK,
+  getWordOfDay,
+  getWotdCoverUrl,
+} from '@/application/use-cases/word.use-case';
 import type { WordOfTheDay } from '@/domain/entities/word.entity';
 import { WordOfTheDayCard } from './word-of-the-day-card';
 
 type WotdStatus = 'loading' | 'ready' | 'empty';
 
-/** Tinggi kartu tipikal di viewport mobile Lighthouse - tahan CLS A-Z/CTA. */
-const WOTD_CARD_MIN_H = 200;
 
 /**
  * Kata hari ini di-fetch di client setelah paint.
@@ -19,9 +20,9 @@ const WOTD_CARD_MIN_H = 200;
  * Saat empty/error: collapse - shift setelah idle jauh lebih ringan di lab CLS.
  */
 export function WordOfTheDaySection() {
-  const { t } = useTranslation();
   const [status, setStatus] = useState<WotdStatus>('loading');
   const [wordOfDay, setWordOfDay] = useState<WordOfTheDay | null>(null);
+  const [coverUrl, setCoverUrl] = useState(WOTD_COVER_FALLBACK);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -38,6 +39,9 @@ export function WordOfTheDaySection() {
       .catch(() => {
         if (!ac.signal.aborted) setStatus('empty');
       });
+    getWotdCoverUrl(ac.signal).then((url) => {
+      if (!ac.signal.aborted) setCoverUrl(url);
+    });
     return () => ac.abort();
   }, []);
 
@@ -45,19 +49,14 @@ export function WordOfTheDaySection() {
 
   return (
     <Stack gap="sm" className="wotd-section">
-      <Title order={2} size="h5" c="dimmed" tt="uppercase" fw={600}>
-        {t('home_wotdHeading')}
-      </Title>
       {status === 'ready' && wordOfDay?.word ? (
-        <WordOfTheDayCard wordOfDay={wordOfDay} />
+        <WordOfTheDayCard wordOfDay={wordOfDay} coverUrl={coverUrl} />
       ) : (
-        <Card withBorder padding="lg" radius="md" mih={WOTD_CARD_MIN_H}>
-          <Stack gap="md">
-            <Skeleton height={22} width="40%" radius="sm" />
-            <Skeleton height={28} width="55%" radius="sm" />
-            <Skeleton height={14} width="90%" radius="sm" />
-            <Skeleton height={14} width="70%" radius="sm" />
-            <Skeleton height={28} width={140} radius="sm" mt="xs" />
+        <Card withBorder padding={0} radius={8} className="wotd-card">
+          <Stack gap={6} className="wotd-card-body">
+            <Skeleton height="1.1em" width="46%" radius="sm" />
+            <Skeleton height="0.9em" width="70%" radius="sm" />
+            <Skeleton height="0.9em" width="58%" radius="sm" />
           </Stack>
         </Card>
       )}

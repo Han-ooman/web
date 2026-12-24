@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  BackgroundRefreshGate,
   SITEMAP_PATH,
   SITEMAP_STALE_RETRY_S,
   cacheKeyUrl,
@@ -36,7 +37,7 @@ describe('canonicalCachePath (pentest BH-04)', () => {
   });
 
   // Men-decode %2F akan mengubah arti path (encoded slash = data, bukan separator).
-  it('tidak men-decode persent-encoding', () => {
+  it('tidak men-decode persent-encoding non-unreserved', () => {
     assert.equal(canonicalCachePath('/id/words/a%2Fb'), '/id/words/a%2Fb');
     assert.equal(canonicalCachePath('/id/words/a%20b'), '/id/words/a%20b');
   });
@@ -52,6 +53,56 @@ describe('canonicalCachePath (pentest BH-04)', () => {
       variants.map((p) => cacheKeyUrl('https://sambasku.com', p, 'v1')),
     );
     assert.equal(keys.size, 1);
+  });
+});
+
+describe('canonicalCachePath normalisasi percent-encoding (anti varian key)', () => {
+  it('varian encoding lemma sama jatuh ke SATU kunci cache', () => {
+    const variants = [
+      '/id/words/capal',
+      '/id/words/cap%61l',
+      '/id/words/%63apal',
+      '/id/words/ca%70al',
+      '/id/words/capal/',
+    ];
+    const keys = new Set(
+      variants.map((p) => cacheKeyUrl('https://sambasku.com', p, 'v1')),
+    );
+    assert.equal(keys.size, 1);
+    assert.equal([...keys][0], 'https://sambasku.com/id/words/capal?__build=v1');
+  });
+
+  it('huruf hex di-uppercase tapi %2F tidak menjadi separator', () => {
+    assert.equal(canonicalCachePath('/id/words/a%2fb'), '/id/words/a%2Fb');
+    assert.notEqual(
+      canonicalCachePath('/id/words/a%2Fb'),
+      canonicalCachePath('/id/words/a/b'),
+    );
+  });
+
+  it('%2E%2E ikut terselesaikan sebagai dot-segment (konsisten URL WHATWG)', () => {
+    assert.equal(canonicalCachePath('/id/words/%2e%2e/x'), '/id/x');
+    assert.equal(canonicalCachePath('/id/words/%2E/x'), '/id/words/x');
+  });
+
+  it('apostrof mentah dan %27 menghasilkan kunci sama', () => {
+    assert.equal(
+      cacheKeyUrl('https://sambasku.com', "/id/words/ma'i", 'v1'),
+      cacheKeyUrl('https://sambasku.com', '/id/words/ma%27i', 'v1'),
+    );
+  });
+
+  it('karakter non-ASCII di-encode penuh (é = %C3%A9)', () => {
+    assert.equal(
+      canonicalCachePath('/id/words/café'),
+      canonicalCachePath('/id/words/caf%C3%A9'),
+    );
+    assert.equal(canonicalCachePath('/id/words/caf%C3%A9'), '/id/words/caf%C3%A9');
+    assert.equal(canonicalCachePath('/id/words/caf%c3%a9'), '/id/words/caf%C3%A9');
+  });
+
+  it('sequence % rusak di-encode jadi %25, tetap satu bentuk', () => {
+    assert.equal(canonicalCachePath('/id/words/a%zz'), '/id/words/a%25zz');
   });
 });
 
@@ -166,6 +217,68 @@ describe('isCacheableRequest', () => {
     assert.equal(isCacheableRequest('GET', '/id/words/capal', '?utm=x'), false);
     assert.equal(isCacheableRequest('GET', '/id/huruf/k', ''), true);
   });
+
+  it('hub publik statis per-locale di-cache, tanpa locale tidak', () => {
+    for (const hub of [
+      '/eksplorasi',
+      '/faq',
+      '/api-publik',
+      '/privacy-policy',
+      '/wisata',
+      '/kuliner',
+      '/ensiklopedia',
+      '/usaha',
+      '/layanan',
+      '/acara',
+    ]) {
+      assert.equal(isCacheableRequest('GET', `/id${hub}`), true, hub);
+      assert.equal(isCacheableRequest('GET', `/id${hub}/`), true, hub);
+      // Tanpa prefix locale = redirect legacy (BH-08).
+      assert.equal(isCacheableRequest('GET', hub), false, hub);
+    }
+    // Hub ber-query (filter, cursor, region) render segar.
+    assert.equal(isCacheableRequest('GET', '/id/ensiklopedia', '?q=adat'), false);
+    assert.equal(isCacheableRequest('GET', '/id/layanan', '?region=x'), false);
+  });
+
+  it('halaman per-user / form / redirect tetap tidak di-cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/ruang-diskusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/users/budi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/encyclopedia'), false);
+    assert.equal(isCacheableRequest('GET', '/id/syarat-ketentuan/x'), false);
+  });
+
+  it('detail slug publik di-cache, satu segmen slug kanonik saja', () => {
+    for (const section of ['wisata', 'kuliner', 'ensiklopedia', 'usaha', 'layanan', 'acara']) {
+      assert.equal(
+        isCacheableRequest('GET', `/id/${section}/danau-sebedang-2`),
+        true,
+        section,
+      );
+      assert.equal(isCacheableRequest('HEAD', `/id-SBS/${section}/x`), true, section);
+    }
+  });
+
+  it('sub-route dan halaman form detail tidak ikut di-cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau/foto'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau/sunting'), false);
+    assert.equal(isCacheableRequest('GET', '/id/acara/festival/foto'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/usulan'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/usaha/kontribusi'), false);
+    assert.equal(isCacheableRequest('GET', '/id/ensiklopedia/usulan'), false);
+  });
+
+  it('slug liar tidak bisa membanjiri cache', () => {
+    assert.equal(isCacheableRequest('GET', '/id/wisata/Danau'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau_x'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/-danau'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau--x'), false);
+    assert.equal(isCacheableRequest('GET', '/id/wisata/danau%20x'), false);
+    assert.equal(isCacheableRequest('GET', `/id/wisata/${'a'.repeat(121)}`), false);
+    assert.equal(isCacheableRequest('GET', `/id/wisata/${'a'.repeat(120)}`), true);
+  });
 });
 
 describe('cacheTtlSeconds', () => {
@@ -184,6 +297,15 @@ describe('cacheTtlSeconds', () => {
   it('negative cache tetap aktif untuk varian path', () => {
     assert.ok(cacheTtlSeconds('/id/words/capal/', 404) > 0);
     assert.ok(cacheTtlSeconds('/id//words//capal', 404) > 0);
+  });
+
+  it('detail slug publik dapat negative cache 404, hub tidak', () => {
+    assert.ok(cacheTtlSeconds('/id/wisata/danau', 404) > 0);
+    assert.ok(cacheTtlSeconds('/id/kuliner/bubur-pedas', 404) > 0);
+    assert.ok(cacheTtlSeconds('/id/wisata', 200) > 0);
+    assert.equal(cacheTtlSeconds('/id/wisata', 404), 0);
+    assert.equal(cacheTtlSeconds('/id/wisata/danau', 503), 0);
+    assert.equal(cacheTtlSeconds('/id/wisata/danau/foto', 404), 0);
   });
 });
 
@@ -264,5 +386,40 @@ describe('og image', () => {
     assert.equal(cacheTtlSeconds('/og/words/capal', 200) > 0, true);
     assert.equal(cacheTtlSeconds('/og/words/a/b', 404), 0);
     assert.ok(cacheTtlSeconds('/og/home', 404) > 0);
+  });
+});
+
+describe('BackgroundRefreshGate (anti thundering herd SWR)', () => {
+  const KEY = 'https://sambasku.com/id/words/capal?__build=v1';
+
+  it('request konkuren untuk kunci sama hanya memicu satu job', () => {
+    const gate = new BackgroundRefreshGate(300);
+    assert.equal(gate.start(KEY, 0), true);
+    assert.equal(gate.start(KEY, 0), false);
+    assert.equal(gate.start(KEY, 5000), false);
+    // Kunci lain tidak terpengaruh.
+    assert.equal(gate.start('kunci-lain', 0), true);
+  });
+
+  it('job yang menghasilkan entry langsung membebaskan kunci', () => {
+    const gate = new BackgroundRefreshGate(300);
+    assert.equal(gate.start(KEY, 0), true);
+    gate.done(KEY, true, 1000);
+    assert.equal(gate.start(KEY, 2000), true);
+  });
+
+  it('render tanpa entry (mis. 500) menahan retry selama retryS', () => {
+    const gate = new BackgroundRefreshGate(300);
+    gate.start(KEY, 0);
+    gate.done(KEY, false, 0);
+    assert.equal(gate.start(KEY, 299_999), false);
+    assert.equal(gate.start(KEY, 300_000), true);
+  });
+
+  it('satu kunci macet tidak memblokir kunci lain', () => {
+    const gate = new BackgroundRefreshGate(300);
+    gate.start(KEY, 0);
+    gate.done(KEY, false, 0);
+    assert.equal(gate.start('https://sambasku.com/id?__build=v1', 1), true);
   });
 });
