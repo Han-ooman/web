@@ -35,7 +35,7 @@ export function SplashScreen() {
     const finish = () => {
       if (signal.aborted || root.dataset.exit) return;
       root.dataset.exit = 'true';
-      exitTimer = window.setTimeout(close, 220);
+      exitTimer = window.setTimeout(close, 280);
     };
     const showMascot = () => {
       if (!logoDone || !ready || signal.aborted || root.dataset.exit) return;
@@ -45,10 +45,13 @@ export function SplashScreen() {
     };
 
     window.addEventListener('keydown', close, { signal });
+    root.addEventListener("pointerdown", close, { signal });
+    // CSS starts before hydration. Count that time toward the logo hold.
+    const elapsed = Number(root.querySelector('.brand-lockup')?.getAnimations()[0]?.currentTime ?? 0);
     const logoTimer = window.setTimeout(() => {
       logoDone = true;
       showMascot();
-    }, 850);
+    }, Math.max(0, 1000 - elapsed));
     const deadline = window.setTimeout(finish, 2800);
 
     // Ganti public/splash-maskot.json dengan Lottie mandiri tanpa ekspresi.

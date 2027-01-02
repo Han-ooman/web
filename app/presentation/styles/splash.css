@@ -5,41 +5,117 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(circle at center, #fff5da, #fffdfa 65%);
-  transition: opacity 200ms ease;
-  /* Tetap buka halaman jika JavaScript berhenti sebelum hidrasi selesai. */
+  background: #f5c435;
+  transition: opacity 260ms ease;
+  /* Uncover the page even when hydration fails. */
   animation: sk-uncover 200ms 3s forwards;
 }
-
 [data-mantine-color-scheme='dark'] .sk-splash {
-  background: radial-gradient(circle at center, #223956, #0c182c 65%);
+  background: radial-gradient(ellipse at center, #302b21, #18181b 60%);
 }
-
-.sk-splash[hidden] { display: none; }
-.sk-splash-logo, .sk-splash-stage { grid-area: 1 / 1; }
+.sk-splash[hidden],
+html[data-sk-motion] .sk-splash {
+  display: none;
+}
+.sk-splash-logo,
+.sk-splash-stage {
+  grid-area: 1 / 1;
+  transition:
+    transform 300ms cubic-bezier(0.2, 0.7, 0.25, 1),
+    opacity 210ms ease;
+}
 .sk-splash-logo {
-  animation: sk-arrive 420ms ease-out both;
-  transition: opacity 160ms;
+  line-height: 1;
+}
+.sk-splash-logo .brand-lockup {
+  animation: sk-reveal 780ms both;
+}
+.sk-splash-logo img {
+  animation: sk-rise 660ms both;
+  transform-origin: 50% 70%;
+}
+.sk-splash-logo .brand-lockup > span {
+  animation: sk-name 440ms 280ms cubic-bezier(0.22, 0.8, 0.25, 1) both;
 }
 .sk-splash-stage {
   width: min(78vw, 64vh, 320px);
   aspect-ratio: 1;
   opacity: 0;
-  transition: opacity 200ms ease-in;
+  transform: translateY(14px) scale(0.88);
+  transition-delay: 85ms;
 }
-
-.sk-splash[data-mascot] .sk-splash-logo { opacity: 0; animation: none; }
-.sk-splash[data-mascot] .sk-splash-stage { opacity: 1; }
-.sk-splash[data-exit] { opacity: 0; pointer-events: none; }
-
-@keyframes sk-arrive {
-  from { opacity: 0; transform: translateY(6px) scale(.96); }
-  to { opacity: 1; transform: none; }
+.sk-splash[data-mascot] .sk-splash-logo {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.94);
+}
+.sk-splash[data-mascot] .sk-splash-stage {
+  opacity: 1;
+  transform: none;
+}
+.sk-splash[data-exit] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sk-splash[data-exit] .sk-splash-stage {
+  transition-delay: 0ms;
+  transform: translateY(-8px) scale(1.04);
+}
+/* The 64px mark starts at the center of the viewport. */
+@keyframes sk-reveal {
+  0%,
+  32% {
+    transform: translateX(calc(50% - 32px));
+    animation-timing-function: cubic-bezier(0.28, 0.72, 0.24, 1);
+  }
+  83% {
+    transform: translateX(-2px);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes sk-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.64);
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+    animation-timing-function: ease-in-out;
+  }
+  72% {
+    transform: translateY(1px) scale(0.985);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sk-name {
+  from {
+    opacity: 0;
+    clip-path: inset(-10% 100% -10% 0);
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-10% -4% -10% 0);
+    transform: none;
+  }
 }
 @keyframes sk-uncover {
-  to { opacity: 0; visibility: hidden; pointer-events: none; }
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
-
 @media (prefers-reduced-motion: reduce), (scripting: none) {
-  .sk-splash { display: none; }
+  .sk-splash {
+    display: none;
+  }
 }
