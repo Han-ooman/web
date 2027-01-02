@@ -1,3 +1,4 @@
+import { HelpCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import {
   Accordion,
@@ -49,9 +50,10 @@ export default function FaqPage() {
     <Container size="sm" py={44}>
       <Stack gap="lg">
         <Stack gap="xs">
-          <Title order={1} fw={800}>
-            {t('faq_pageTitle')}
-          </Title>
+          <div className="section-heading">
+            <span className="section-mark"><HelpCircle size={22} aria-hidden /></span>
+            <Title order={1} fw={800}>{t('faq_pageTitle')}</Title>
+          </div>
           <Text c="dimmed" size="md">
             {t('faq_intro')}
           </Text>

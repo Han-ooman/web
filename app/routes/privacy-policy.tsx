@@ -1,3 +1,4 @@
+import { ShieldCheck } from 'lucide-react';
 import { Link, useLoaderData } from 'react-router';
 import { Anchor, Container, Stack, Text, Title } from '@mantine/core';
 import type { Route } from './+types/privacy-policy';
@@ -47,9 +48,10 @@ function MarkdownBlocks({ markdown }: { markdown: string }) {
         const trimmed = block.trim();
         if (trimmed.startsWith('# ')) {
           return (
-            <Title key={i} order={1} fw={800}>
-              {trimmed.slice(2)}
-            </Title>
+            <div key={i} className="section-heading">
+              <span className="section-mark"><ShieldCheck size={22} aria-hidden /></span>
+              <Title order={1} fw={800}>{trimmed.slice(2)}</Title>
+            </div>
           );
         }
         if (trimmed.startsWith('## ')) {

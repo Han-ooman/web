@@ -15,7 +15,7 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
-import { List, Search, ArrowRight, X, AlertCircle } from 'lucide-react';
+import { BookOpen, List, Search, ArrowRight, X, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/words';
 import { listWordsAtoZ } from '../application/use-cases/word.use-case';
@@ -165,7 +165,7 @@ export default function WordsPage() {
             <Stack gap={4}>
               <Group gap="xs">
                 <ThemeIcon variant="light" size="md" radius="sm">
-                  <List size={16} />
+                  <BookOpen size={16} />
                 </ThemeIcon>
                 {/* h1 halaman ini (QA UX-08); size="h2" pertahankan tampilan */}
                 <Title order={1} size="h2">

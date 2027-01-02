@@ -11,6 +11,7 @@ import {
   Title,
 } from "@mantine/core";
 import {
+  ArrowUpRight,
   BookOpen,
   Landmark,
   LibraryBig,
@@ -56,47 +57,40 @@ export default function EksplorasiPage() {
       icon: BookOpen,
       title: t("explore_cardWords"),
       desc: t("explore_cardWordsDesc"),
-      color: "teal",
     },
     {
       to: lp("/wisata"),
       icon: MapPin,
-      color: "green",
       title: t("explore_cardWisata"),
       desc: t("explore_cardWisataDesc"),
     },
     {
       to: lp("/kuliner"),
       icon: Utensils,
-      color: "orange",
       title: t("explore_cardKuliner"),
       desc: t("explore_cardKulinerDesc"),
     },
     {
       to: lp("/acara"),
       icon: CalendarDays,
-      color: "grape",
       title: t("explore_cardEvent"),
       desc: t("explore_cardEventDesc"),
     },
     {
       to: lp("/usaha"),
       icon: Store,
-      color: "blue",
       title: t("explore_cardUsaha"),
       desc: t("explore_cardUsahaDesc"),
     },
     {
       to: lp("/ensiklopedia"),
       icon: LibraryBig,
-      color: "teal",
       title: t("explore_cardEncyclopedia"),
       desc: t("explore_cardEncyclopediaDesc"),
     },
     {
       to: lp("/layanan"),
       icon: Landmark,
-      color: "indigo",
       title: t("explore_cardLayanan"),
       desc: t("explore_cardLayananDesc"),
     },
@@ -105,14 +99,12 @@ export default function EksplorasiPage() {
       icon: Search,
       title: t("explore_cardSearch"),
       desc: t("explore_cardSearchDesc"),
-      color: "violet",
     },
     {
       to: lp("/ruang-diskusi"),
       icon: MessagesSquare,
       title: t("explore_cardDiskusi"),
       desc: t("explore_cardDiskusiDesc"),
-      color: "orange",
     },
   ];
   return (
@@ -146,13 +138,11 @@ function ExploreCard({
   icon: Icon,
   title,
   desc,
-  color,
 }: {
   to: string;
   icon: typeof Compass;
   title: string;
   desc: string;
-  color: string;
 }) {
   return (
     <Card
@@ -161,28 +151,19 @@ function ExploreCard({
       withBorder
       padding="md"
       radius="md"
-      shadow="none"
+      className="explore-entry"
     >
-      <Card.Section component="div">
-        <Stack
-          align="center"
-          justify="center"
-          h={140}
-          bg={`var(--mantine-color-${color}-0)`}
-        >
-          <Icon
-            aria-hidden
-            size={64}
-            strokeWidth={1.6}
-            style={{ color: `var(--mantine-color-${color}-7)` }}
-          />
-        </Stack>
-      </Card.Section>
+      <Group justify="space-between" wrap="nowrap">
+        <ThemeIcon size={48} radius="lg" className="section-mark">
+          <Icon size={24} aria-hidden />
+        </ThemeIcon>
+        <ArrowUpRight size={20} aria-hidden />
+      </Group>
       <Stack gap={4} pt="md">
         <Text size="lg" fw={700} lh={1.3}>
           {title}
         </Text>
-        <Text size="sm" c="dimmed" lineClamp={2}>
+        <Text size="sm" c="dimmed" lh={1.55}>
           {desc}
         </Text>
       </Stack>

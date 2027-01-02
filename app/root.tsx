@@ -40,8 +40,8 @@ import { SplashScreen } from "./presentation/components/splash-screen";
 import "./presentation/styles/app.css";
 
 const theme = createTheme({
-  fontFamily: "'Plus Jakarta Sans', sans-serif",
-  headings: { fontFamily: "'Plus Jakarta Sans', sans-serif" },
+  fontFamily: "'DM Sans', Arial, sans-serif",
+  headings: { fontFamily: "'DM Sans', Arial, sans-serif" },
   components: {
     Button: Button.extend({ defaultProps: { radius: "xl" } }),
     ActionIcon: ActionIcon.extend({ defaultProps: { radius: "xl" } }),
@@ -58,7 +58,7 @@ export const links: Route.LinksFunction = () => [
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
   {
     rel: "preload",
-    href: "/fonts/pjs-latin-var.woff2",
+    href: "/fonts/dm-sans.woff2",
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",

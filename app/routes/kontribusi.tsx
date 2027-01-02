@@ -784,9 +784,10 @@ export default function KontribusiPage() {
   return (
     <Container size="sm" py="xl">
       <Stack gap="lg">
-        <Title order={1} ta="center">
-          Kontribusi Kata
-        </Title>
+        <div className="section-heading section-heading-center">
+          <span className="section-mark"><ListPlus size={22} aria-hidden /></span>
+          <Title order={1} ta="center">Kontribusi Kata</Title>
+        </div>
         <Text c="dimmed" ta="center">
           Dikirim sebagai tamu, jadi katanya belum langsung tayang. Tim cek
           dulu sebelum tampil. Terima kasih sudah menjaga bahasa Sambas

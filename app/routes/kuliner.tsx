@@ -14,7 +14,7 @@ TextInput,
 ThemeIcon,
 Title,
 } from '@mantine/core';
-import { UtensilsCrossed, AlertCircle, Search } from 'lucide-react';
+import { Utensils, AlertCircle, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/kuliner';
 import { fetchCuisines, cuisineCover, type Cuisine } from '@/domain/cuisines';
@@ -80,7 +80,7 @@ export default function KulinerListPage() {
         <Stack gap="sm">
           <Group gap="xs">
             <ThemeIcon variant="light" size="md" radius="sm">
-              <UtensilsCrossed size={16} />
+              <Utensils size={16} />
             </ThemeIcon>
             <Title order={1} size="h2">
               {t('kuliner_heading')}

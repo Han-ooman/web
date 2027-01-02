@@ -140,9 +140,10 @@ export default function SearchPage() {
         <Stack align="center" gap="md">
           {/* Satu-satunya h1 halaman ini (QA UX-08); size="h2" pertahankan
               tampilan. Halaman noindex tapi struktur tetap benar. */}
-          <Title order={1} size="h2" ta="center">
-            {t('search_pageTitle')}
-          </Title>
+          <div className="section-heading section-heading-center">
+            <span className="section-mark"><Search size={22} aria-hidden /></span>
+            <Title order={1} size="h2" ta="center">{t('search_pageTitle')}</Title>
+          </div>
           <SearchBar initialQuery={q} initialDirection={searchIn} />
         </Stack>
 

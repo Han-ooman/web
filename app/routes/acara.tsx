@@ -15,7 +15,7 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
-import { CalendarPlus, Search } from 'lucide-react';
+import { CalendarDays, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Route } from './+types/acara';
 import { buildMetaTags } from '@/application/utils/seo';
@@ -101,7 +101,7 @@ export default function EventListPage() {
       <Stack gap="md">
         <Group gap="xs">
           <ThemeIcon variant="light" size="md" radius="sm">
-            <CalendarPlus size={16} />
+            <CalendarDays size={16} />
           </ThemeIcon>
           <Title order={1} fw={800} fz={{ base: 22, sm: 28 }} lh={1.25}>
             {t('event_heading')}

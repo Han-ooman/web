@@ -614,3 +614,104 @@ body {
   line-height: 1;
   white-space: nowrap;
 }
+
+/* Shared navigation, section titles and reading surfaces */
+:root {
+  --sk-ink: #18181b;
+  --sk-gold: #f5c435;
+  --sk-page: #faf9f6;
+  --sk-surface: #fff;
+  --sk-text: #18181b;
+  --sk-edge: #18181b19;
+  --sk-tint: #fff2c7;
+  --sk-link: #694800;
+  --sk-nav: var(--sk-gold);
+}
+:root[data-mantine-color-scheme='dark'] {
+  --sk-page: #101012;
+  --sk-surface: #1d1d21;
+  --sk-text: #fafafa;
+  --sk-edge: #ffffff20;
+  --sk-tint: #39301c;
+  --sk-link: var(--sk-gold);
+  --sk-nav: var(--sk-ink);
+}
+:root[data-mantine-color-scheme] body { background: var(--sk-page); }
+:root[data-mantine-color-scheme] .app-topbar {
+  background: var(--sk-nav);
+  border: none;
+}
+.app-topbar .app-nav-item { color: var(--sk-text); font-weight: 700; }
+.app-topbar .app-nav-item:is(:hover,[data-active='true']) { background: #ffffff42; }
+:root[data-mantine-color-scheme] .app-footer {
+  background: var(--sk-surface);
+  border-top: 1px solid var(--sk-edge);
+}
+.app-footer .mantine-Anchor-root { color: var(--sk-text); }
+.app-shell-canvas:not(:has(.sam-home)) {
+  color: var(--sk-text);
+  --mantine-color-anchor: var(--sk-link);
+  --mantine-color-blue-light: var(--sk-tint);
+  --mantine-color-blue-light-color: var(--sk-link);
+  --mantine-color-blue-light-hover: var(--sk-edge);
+  --mantine-color-blue-outline: var(--sk-link);
+}
+:root[data-mantine-color-scheme] .app-shell-canvas:not(:has(.sam-home))
+  :is(.mantine-Card-root,.mantine-Paper-root[data-with-border],.mantine-Accordion-item) {
+  background-color: var(--sk-surface);
+  border-color: var(--sk-edge);
+  border-radius: 18px;
+  box-shadow: 0 5px 18px #09090b08;
+  backdrop-filter: none;
+}
+.app-shell-canvas .section-heading,
+.app-shell-canvas .mantine-Group-root:has(> .mantine-ThemeIcon-root + h1) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12px;
+}
+.section-heading-center { justify-content: center; }
+.app-shell-canvas .section-mark,
+.app-shell-canvas .mantine-ThemeIcon-root:has(+ h1) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: var(--sk-ink);
+  background: var(--sk-gold);
+}
+.mantine-ThemeIcon-root:has(+ h1) svg { width: 22px; height: 22px; }
+.app-shell-canvas:not(:has(.sam-home)) h1 {
+  letter-spacing: -.04em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.app-shell-canvas :is(.section-heading,.mantine-Group-root:has(> .mantine-ThemeIcon-root)) > h1 {
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  line-height: 1.16;
+  font-weight: 800;
+}
+.app-shell-canvas:not(:has(.sam-home)) .mantine-Button-root:not([data-disabled]):is(:not([data-variant]),[data-variant='filled'],[data-variant='light']):not([style*='--button-bg']) {
+  background: var(--sk-gold);
+  color: var(--sk-ink);
+  border-radius: 12px;
+}
+.app-shell-canvas .mantine-Input-input:focus { border-color: var(--sk-link); }
+.app-shell-canvas .mantine-Accordion-control { font-weight: 700; border-radius: 16px; }
+.app-shell-canvas .mantine-Accordion-control[data-active] { background: var(--sk-tint); color: var(--sk-text); }
+.app-shell-canvas .mantine-Accordion-panel { padding-top: 12px; }
+.app-shell-canvas .explore-entry {
+  color: var(--sk-text);
+  padding: clamp(18px, 2.2vw, 28px);
+  transition: transform .18s ease;
+}
+:root[data-mantine-color-scheme] .app-shell-canvas:not(:has(.sam-home)) .explore-entry:is(:hover,:focus-visible) {
+  border-color: var(--sk-gold);
+  box-shadow: 0 6px 20px #09090b12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explore-entry:hover { transform: translateY(-3px); }
+}

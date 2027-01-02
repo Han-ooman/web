@@ -1,3 +1,4 @@
+import { Landmark } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLoaderData, useSearchParams } from 'react-router';
 import { Anchor, Button, Container, Group, Select, Stack, Text, Title } from '@mantine/core';
@@ -133,7 +134,10 @@ export default function LayananListPage() {
   return (
     <Container size="sm" py="xl">
       <Stack gap="lg">
-        <Title order={1}>{t('layanan_title')}</Title>
+        <div className="section-heading">
+          <span className="section-mark"><Landmark size={22} aria-hidden /></span>
+          <Title order={1}>{t('layanan_title')}</Title>
+        </div>
         <Select
           label={t('layanan_pickRegion')}
           data={regions.map((r) => ({ value: r.id, label: r.name }))}

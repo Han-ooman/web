@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLoaderData } from 'react-router';
 import {
@@ -129,9 +130,10 @@ export default function PlaceListPage() {
 
   return (
     <Container size="md" px="md" pt="md" pb={32}>
-      <Title order={1} fw={800} fz={{ base: 22, sm: 28 }} lh={1.25}>
-        Wisata Sambas
-      </Title>
+      <div className="section-heading">
+        <span className="section-mark"><MapPin size={22} aria-hidden /></span>
+        <Title order={1} fw={800} fz={{ base: 22, sm: 28 }} lh={1.25}>Wisata Sambas</Title>
+      </div>
       <Text size="sm" c="dimmed" mt={4}>
         Tempat wisata dan kuliner di Kabupaten Sambas, Kalimantan Barat.
       </Text>
