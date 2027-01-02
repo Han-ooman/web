@@ -332,7 +332,7 @@ export default function Home() {
                       target="_blank"
                       rel="noopener noreferrer"
                       size="xs"
-                      c="green"
+                      c="var(--sk-link)"
                       fw={500}
                       w="fit-content"
                     >

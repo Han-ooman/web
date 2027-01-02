@@ -1,0 +1,214 @@
+/* A translucent header and a separate, fading strip keep controls sharp. */
+@supports (backdrop-filter: blur(1px)) {
+  :root[data-mantine-color-scheme] body .mantine-AppShell-header .app-topbar {
+    background: color-mix(in srgb, var(--sk-nav) 82%, transparent);
+    backdrop-filter: blur(16px) saturate(125%);
+  }
+  .mantine-AppShell-header::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 18px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--sk-nav) 32%, transparent);
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(black, transparent);
+  }
+}
+.sk-access,
+.sk-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+}
+.sk-access {
+  position: fixed;
+  z-index: 95;
+  inset: calc(80px + env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) auto auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sk-ink);
+  color: var(--sk-gold);
+  border: 2px solid var(--sk-gold);
+  box-shadow: 0 4px 16px #09090b33;
+}
+.sk-access:hover,
+.sk-panel .sk-reset {
+  background: var(--sk-gold);
+  color: var(--sk-ink);
+}
+.sk-panel {
+  inset: 0;
+  margin: auto;
+  width: min(360px, calc(100vw - 24px));
+  padding: 0;
+  max-height: 90dvh;
+  background: var(--sk-surface);
+  color: var(--sk-text);
+  border: 1px solid var(--sk-edge);
+  border-radius: 24px;
+  box-shadow: 0 20px 80px #0004;
+}
+.sk-panel::backdrop {
+  background: #09090b99;
+  backdrop-filter: blur(5px);
+}
+body:has(.sk-panel[open]) {
+  overflow: hidden;
+}
+.sk-panel > div {
+  padding: 16px;
+}
+.sk-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.25rem;
+  padding-left: 8px;
+}
+.sk-panel-title button {
+  width: 44px;
+  border-radius: 50%;
+}
+.sk-panel button[role='switch'],
+.sk-reset {
+  width: 100%;
+  gap: 10px;
+  margin-top: 8px;
+  border-radius: 12px;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.sk-panel button[role='switch'] {
+  justify-content: flex-start;
+  background: var(--sk-page);
+  text-align: left;
+  padding: 10px;
+}
+.sk-panel button[role='switch'] span {
+  flex: none;
+  width: 36px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 20px;
+  background: #68686f;
+  padding: 3px;
+}
+.sk-panel button[role='switch'] span::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+.sk-panel button[aria-checked='true'] {
+  background: var(--sk-tint);
+}
+.sk-panel button[aria-checked='true'] span {
+  background: var(--sk-ink);
+}
+.sk-panel button[aria-checked='true'] span::before {
+  background: var(--sk-gold);
+  transform: translateX(14px);
+}
+.sk-access:focus-visible,
+.sk-panel button:focus-visible {
+  outline: 3px solid var(--sk-text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--sk-gold);
+}
+html[data-sk-text]
+  .app-shell-canvas
+  :is(
+    p,
+    li,
+    .mantine-Text-root,
+    .mantine-Anchor-root,
+    .mantine-Accordion-label,
+    .mantine-Input-input
+  ):not(.sam-copy form *) {
+  font-size: max(1.125rem, var(--text-fz, 1rem)) !important;
+}
+html[data-sk-spacing]
+  .app-shell-canvas
+  :is(p, li, .mantine-Text-root, .mantine-Accordion-label) {
+  line-height: 1.95 !important;
+  word-spacing: 0.06em;
+}
+html[data-sk-links] a[href] {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+html[data-sk-contrast] {
+  --sk-page: #fff;
+  --sk-surface: #fff;
+  --sk-text: #000;
+  --sk-link: #000;
+  --sk-edge: #000;
+  --mantine-color-dimmed: #111;
+}
+html[data-sk-contrast][data-mantine-color-scheme='dark'] {
+  --sk-page: #000;
+  --sk-surface: #000;
+  --sk-text: white;
+  --sk-link: #ffdb53;
+  --sk-edge: white;
+  --mantine-color-dimmed: #fafafa;
+}
+html[data-sk-contrast] body .mantine-AppShell-header .app-topbar {
+  background: var(--sk-nav);
+  backdrop-filter: none;
+}
+html[data-sk-contrast] .mantine-AppShell-header::after {
+  display: none;
+}
+html[data-sk-contrast] .app-shell-canvas :is(a, button):focus-visible {
+  outline: 3px solid currentColor;
+}
+html[data-sk-motion] *,
+html[data-sk-motion] *::before,
+html[data-sk-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (max-width: 80em) {
+  .sk-access {
+    top: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .app-footer {
+    padding-bottom: 64px;
+  }
+}
+
+html[data-sk-contrast][data-mantine-color-scheme] body:has(.sam-home) {
+  --sam-page: var(--sk-page);
+  --sam-paper: var(--sk-surface);
+}
+html[data-sk-contrast][data-mantine-color-scheme] .sam-hero::before {
+  background: var(--sk-page);
+  box-shadow: 0 0 0 100vmax var(--sk-page);
+}
+html[data-sk-contrast][data-mantine-color-scheme] .sam-hero :is(.sam-kicker, h1),
+html[data-sk-contrast][data-mantine-color-scheme] .sam-hero .sam-copy > .mantine-Text-root {
+  color: var(--sk-text) !important;
+}
+html[data-sk-contrast] .query-examples button,
+html[data-sk-contrast] .sam-copy form input {
+  border: 2px solid var(--sk-text);
+}
+html[data-sk-contrast] .app-shell-canvas a[href]:not(.mantine-Button-root) {
+  text-decoration: underline;
+}

@@ -1,3 +1,4 @@
+import { AccessibilityTools } from "../presentation/components/layout/accessibility-tools";
 import { useMemo, useSyncExternalStore } from 'react';
 import { data, Outlet, useLoaderData } from 'react-router';
 import { AppShell, Container } from '@mantine/core';
@@ -62,6 +63,7 @@ export default function LocaleLayout() {
       <a className="skip-link" href="#main">
         {i18n.t('a11y_skipToContent')}
       </a>
+      <AccessibilityTools />
       <AppShell header={{ height: 64 }} padding={0} withBorder={false}>
         <AppShell.Header>
           <Header />

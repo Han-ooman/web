@@ -1,10 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import { useReducedMotion } from "@mantine/hooks";
 
 export function HeroOrbit() {
   const host = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion(true);
+  const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion(true) || paused;
+  useEffect(() => {
+    const sync = () => setPaused(document.documentElement.hasAttribute("data-sk-motion"));
+    sync();
+    window.addEventListener("sk-motion", sync);
+    return () => window.removeEventListener("sk-motion", sync);
+  }, []);
 
   useEffect(() => {
     const container = host.current;

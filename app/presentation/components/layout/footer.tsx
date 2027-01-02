@@ -30,7 +30,6 @@ export function Footer() {
           component={Link}
           to={lp('/')}
           underline="never"
-          aria-label={t('nav_homeAria')}
           style={{ cursor: 'pointer' }}
         >
           <Group gap="xs" justify="center">
@@ -104,7 +103,7 @@ export function Footer() {
             rel="noopener noreferrer license"
             size="xs"
             c="dimmed"
-            aria-label={t('common_licenseAria')}
+            aria-label={t('common_license') + ' · ' + t('common_licenseAria')}
           >
             {t('common_license')}
           </Anchor>

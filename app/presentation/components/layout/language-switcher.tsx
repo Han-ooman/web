@@ -66,7 +66,7 @@ export function LanguageSwitcher() {
           size="lg"
           radius="xl"
           title={t('nav_languageSwitcher')}
-          aria-label={t('nav_languageSwitcher') + ' · ' + current.label}
+          aria-label={current.shortLabel + ' · ' + t('nav_languageSwitcher') + ' · ' + current.label}
         >
           {current.shortLabel}
         </ActionIcon>

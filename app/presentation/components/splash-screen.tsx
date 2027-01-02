@@ -13,7 +13,13 @@ export function SplashScreen() {
     const root = panel.current;
     const container = stage.current;
     if (!root || !container || closed) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    let motionOff = false;
+    try {
+      motionOff = localStorage.getItem('sk-motion') === '1';
+    } catch {
+      // Storage can be disabled in private browsing.
+    }
+    if (motionOff || matchMedia('(prefers-reduced-motion: reduce)').matches ||
         getComputedStyle(root).visibility === 'hidden') {
       root.hidden = true;
       return;
