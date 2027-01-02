@@ -27,6 +27,7 @@ export interface SearchBarProps {
   initialQuery?: string;
   initialDirection?: "lemma" | "translation";
   autoFocus?: boolean;
+  examples?: boolean;
 }
 
 const BLUR_IDLE_MS = 600;
@@ -80,7 +81,9 @@ export function SearchBar({
   initialQuery = "",
   initialDirection = "lemma",
   autoFocus = false,
+  examples = false,
 }: SearchBarProps) {
+  const field = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState(initialQuery);
   const [direction, setDirection] = useState<"lemma" | "translation">(
     initialDirection,
@@ -213,6 +216,8 @@ export function SearchBar({
       <Stack gap="xs" w="100%" maw={640} mx="auto">
         <Box pos="relative" ref={clickOutsideRef}>
           <TextInput
+            ref={field}
+            aria-label={t("search_pageTitle")}
             data-autofocus={autoFocus ? true : undefined}
             value={q}
             onChange={(e) => {
@@ -365,6 +370,32 @@ export function SearchBar({
             {t("search_pressEnter")}
           </Text>
         </Group>
+        {examples && (
+          <div className="query-examples">
+            {(direction === "lemma"
+              ? ["capal", "lajjang", "ade"]
+              : ["rumah", "makan", "jalan"]
+            ).map((word) => (
+              <button
+                key={word}
+                type="button"
+                onClick={() => {
+                  clearBlurTimer();
+                  abortRef.current?.abort();
+                  field.current?.focus();
+                  setActive(-1);
+                  setOpen(false);
+                  setSuggestions([]);
+                  setQ(word);
+                  fetchSuggestions(word);
+                }}
+              >
+                <Search size={13} aria-hidden />
+                {word}
+              </button>
+            ))}
+          </div>
+        )}
       </Stack>
     </form>
   );

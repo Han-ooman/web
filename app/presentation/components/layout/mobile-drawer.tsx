@@ -38,6 +38,8 @@ export function MobileDrawer({
         {navItems.map((item) => (
           <Anchor
             key={item.bare}
+            className="drawer-entry"
+            aria-current={isActive(item.bare) ? "page" : undefined}
             component={Link}
             to={item.to}
             onClick={onClose}

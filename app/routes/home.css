@@ -514,3 +514,44 @@ body:has(.sam-home) .app-nav-item[data-active] {
 .sam-art > img {
   position: relative;
 }
+
+.query-examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 4px;
+}
+.query-examples button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 13px;
+  color: inherit;
+  background: #ffffff35;
+  border: 1px solid #18181b38;
+  border-radius: 999px;
+  font:
+    600 0.875rem "DM Sans",
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+:root[data-mantine-color-scheme="dark"] .query-examples button {
+  background: #ffffff0d;
+  border-color: #ffffff35;
+}
+:root[data-mantine-color-scheme]
+  .query-examples
+  button:is(:hover, :focus-visible) {
+  color: var(--sk-ink);
+  background: white;
+}
+@media (max-width: 48em) {
+  .query-examples {
+    justify-content: center;
+  }
+  .query-examples button {
+    padding-inline: 10px;
+  }
+}

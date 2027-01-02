@@ -110,7 +110,7 @@ export default function Home() {
               {t("home_subtitle")}
             </Text>
 
-            <SearchBar autoFocus />
+            <SearchBar autoFocus examples />
 
             <Group gap="sm" className="sam-actions">
               <Button

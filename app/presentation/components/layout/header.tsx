@@ -61,7 +61,7 @@ export function Header() {
             </Group>
           </Group>
 
-          <Group gap="xs" wrap="nowrap">
+          <Group className="header-tools" gap="xs" wrap="nowrap">
             <LanguageSwitcher />
             <Tooltip label={t('nav_search')} position="bottom-end">
               <ActionIcon
