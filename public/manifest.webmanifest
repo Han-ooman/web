@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#228be6",
+  "theme_color": "#F5C435",
   "icons": [
     {
       "src": "/favicon-192.png",
@@ -16,7 +16,7 @@
       "purpose": "any"
     },
     {
-      "src": "/logo.png",
+      "src": "/app-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

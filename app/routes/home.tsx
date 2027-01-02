@@ -1,7 +1,7 @@
+import "./home.css";
 import { Link } from "react-router";
 import {
   Anchor,
-  Badge,
   Box,
   Button,
   Card,
@@ -93,96 +93,74 @@ export default function Home() {
   const lp = useLocalePath();
 
   return (
-    <Container size="lg" py="xl">
+    <Container size="lg" className="sam-home">
       <Stack gap="xl">
-        <Box className="home-hero-banner" p={{ base: "lg", sm: "xl" }}>
-          <Flex
-            direction={{ base: "column", md: "row" }}
-            align={{ base: "stretch", md: "center" }}
-            justify="space-between"
-            gap="xl"
-          >
-            <Stack gap="md" style={{ flex: 1 }} maw={620}>
-              <Badge
-                variant="light"
-                color="yellow"
-                leftSection={<Sparkles size={13} />}
+        <Box className="sam-hero">
+          <Stack className="sam-copy" gap="md">
+            <Group gap={7} wrap="nowrap" className="sam-kicker">
+              <Sparkles size={17} aria-hidden />
+              {t("home_badge")}
+            </Group>
+            <Title order={1} fw={800}>
+              {t("home_title")}
+            </Title>
+
+            <Text c="dimmed" size="md" maw={540}>
+              {t("home_subtitle")}
+            </Text>
+
+            <SearchBar autoFocus />
+
+            <Group gap="sm" className="sam-actions">
+              <Button
+                component={Link}
+                to={lp("/kontribusi", "?from=home_hero")}
                 size="sm"
-                w="fit-content"
+                leftSection={<PlusCircle size={16} />}
               >
-                {t("home_badge")}
-              </Badge>
+                {t("home_ctaButton")}
+              </Button>
+              <Button
+                component={Link}
+                to={lp("/eksplorasi")}
+                variant="light"
+                size="sm"
+                rightSection={<ArrowRight size={15} />}
+              >
+                {t("explore_heading")}
+              </Button>
+            </Group>
+          </Stack>
 
-              <Title order={1} fw={800}>
-                {t("home_title")}
-              </Title>
-
-              <Text c="dimmed" size="md" maw={540}>
-                {t("home_subtitle")}
-              </Text>
-
-              <SearchBar autoFocus />
-
-              <Group gap="sm">
-                <Button
-                  component={Link}
-                  to={lp("/kontribusi", "?from=home_hero")}
-                  size="sm"
-                  leftSection={<PlusCircle size={16} />}
-                >
-                  {t("home_ctaButton")}
-                </Button>
-                <Button
-                  component={Link}
-                  to={lp("/eksplorasi")}
-                  variant="light"
-                  size="sm"
-                  rightSection={<ArrowRight size={15} />}
-                >
-                  {t("explore_heading")}
-                </Button>
-              </Group>
-            </Stack>
-
-            <Box
-              visibleFrom="md"
-              className="home-hero-mascot-wrap"
-              style={{ flexShrink: 0 }}
-            >
-              {/* source media = md. Di bawah itu tidak ada URL, jadi file tidak diminta. */}
-              <picture>
-                <source
-                  media="(min-width: 62em)"
-                  srcSet="/mascot-sambasku.webp"
-                  type="image/webp"
-                />
-                <img
-                  alt={t("common_brand")}
-                  height={320}
-                  decoding="async"
-                  style={{
-                    position: "relative",
-                    zIndex: 1,
-                    height: 320,
-                    width: "auto",
-                  }}
-                />
-              </picture>
-              <Box className="home-hero-mascot-shadow" aria-hidden />
-            </Box>
-          </Flex>
+          <div className="sam-art" aria-hidden>
+            <img
+              src="/samku-reading.webp"
+              alt=""
+              width={880}
+              height={880}
+              fetchPriority="high"
+            />
+          </div>
         </Box>
 
-        <Stack gap="sm">
-          <Group justify="space-between" align="center">
-            <Title order={2} size="h5" fw={700}>
-              {t("home_hubsHeading")}
-            </Title>
-            <Anchor component={Link} to={lp("/eksplorasi")} size="xs" fw={600}>
-              {t("explore_heading")}
-            </Anchor>
-          </Group>
-          <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="md">
+        <div className="sam-menu">
+          <div className="sam-feature">
+            <img src="/samku-wave.webp" width={480} height={480} alt="" />
+            <Stack gap="md" align="start">
+              <Title order={2} size="h5" fw={700}>
+                {t("home_hubsHeading")}
+              </Title>
+              <Anchor
+                component={Link}
+                to={lp("/eksplorasi")}
+                size="xs"
+                fw={600}
+              >
+                {t("explore_heading")}
+              </Anchor>
+            </Stack>
+          </div>
+          <SimpleGrid className="sam-links" cols={2} spacing="xs">
             {HOME_NAV_HUBS.map((hub) => {
               const meta = HUB_META[hub.bare] ?? {
                 icon: Compass,
@@ -221,7 +199,7 @@ export default function Home() {
                           </ThemeIcon>
                         )
                       )}
-                      <Text size="sm" fw={600} lineClamp={1}>
+                      <Text size="sm" fw={700}>
                         {t(hub.labelKey)}
                       </Text>
                     </Group>
@@ -237,7 +215,7 @@ export default function Home() {
               );
             })}
           </SimpleGrid>
-        </Stack>
+        </div>
 
         <WordOfTheDaySection />
 

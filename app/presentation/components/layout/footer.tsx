@@ -34,7 +34,7 @@ export function Footer() {
           style={{ cursor: 'pointer' }}
         >
           <Group gap="xs" justify="center">
-            <Logo h={28} />
+            <Logo h={32} />
             <Text size="sm" c="dimmed" visibleFrom="xs">
               {t('common_tagline')}
             </Text>

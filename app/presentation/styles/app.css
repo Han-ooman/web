@@ -599,3 +599,10 @@ body {
     animation: none;
   }
 }
+@font-face { font-family: "DM Sans"; src:url("/fonts/dm-sans.woff2") format("woff2"); font-display:swap; font-weight:100 1000; }
+.brand-lockup {display:inline-flex;align-items:center;vertical-align:middle;color:#18181b;font-family:"DM Sans",Arial,sans-serif;font-weight:700;letter-spacing:-.04em;}
+@media (max-width: 26em) {
+  .app-topbar .brand-lockup span {display:none}
+  .app-topbar .mantine-Group-root {gap:6px}
+}
+:root[data-mantine-color-scheme='dark'] .brand-lockup {color:white}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+<title>SambasKu — 02</title>
+<rect width="1254" height="1254" fill="#F5C435"/>
+<path fill="#09090B" fill-rule="evenodd" d="M128 278 Q153 202 204 238 L321 309 Q351 328 319 349 Q302 357 149 309 Q120 301 128 278Z M229 181 Q214 159 244 129 L274 105 Q301 89 317 123 L369 244 Q396 306 353 288Z M398 100 Q390 58 441 58 Q491 57 483 113 L461 227 Q451 266 423 238Z" />
+<path fill="#18181B" fill-rule="evenodd" d="M80 560 Q72 485 160 438 Q325 334 513 399 C649 187 1091 52 1115 258 L1180 847 Q1188 912 1118 929 L717 1044 L572 1174 Q526 1205 526 1157 L532 1062 Q535 998 236 1036 Q170 1047 159 982Z" />
+<path fill="#F5C435" fill-rule="evenodd" d="M531 572 Q533 470 599 436 C581 352 680 301 734 374 C773 251 914 291 876 401 C955 355 1044 444 981 532 C1070 551 1062 665 966 677 Q978 709 969 742 Q762 774 637 918 L606 886 C646 716 455 647 424 675 C292 782 276 382 425 520 Q472 568 531 572Z" />
+<g id="Ekspresi">
+<ellipse cx="381" cy="592" rx="31" ry="62" fill="#09090B"/>
+<path fill="none" fill-rule="evenodd" d="M577 556 C580 475 659 474 669 554 M716 555 C722 474 808 471 819 563" stroke="#09090B" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+
+<path fill="#FF8000" fill-rule="evenodd" d="M637 651 Q698 635 749 614 C772 758 669 803 637 651Z" stroke="#09090B" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+
+</g><path fill="#FFFFFF" fill-rule="evenodd" d="M204 856 Q200 833 228 827 Q457 754 637 972 Q824 744 1100 781 Q1128 784 1127 809 L1128 854 Q1128 879 1093 874 Q848 871 637 1013 Q461 895 247 947 Q220 952 217 924Z" />
+
+</svg>
