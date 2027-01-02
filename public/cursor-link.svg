@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <path id="hand" d="M10 17V8a2.6 2.6 0 0 1 5.2 0v5a2.6 2.6 0 0 1 5 1.1 2.5 2.5 0 0 1 4.6 1.6c2.5-1.1 4 .8 3.6 4.4L27 26q-.8 3-4 3H13q-2 0-4-2L3 19q-1.6-3.2 1.6-3.9Q6 15 10 19Z" fill="#f5c435"/>
+  <use href="#hand" stroke="white" stroke-width="4.5" stroke-linejoin="round"/>
+  <use href="#hand" stroke="#18181b" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -715,3 +715,23 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .explore-entry:hover { transform: translateY(-3px); }
 }
+
+/* Native cursors keep the browser hotspot, selection and drag behavior. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  .app-topbar, .app-footer, .app-shell-canvas {
+    cursor: url('/cursor-sambas.svg') 3 3, auto;
+  }
+  :is(.app-topbar, .app-footer, .app-shell-canvas)
+    :is(a[href],button:enabled,[role='button']):not([aria-disabled='true'],[data-disabled],[data-loading]) {
+    cursor: url('/cursor-link.svg') 12 6, pointer;
+  }
+  .app-shell-canvas :is(input:not([type]),input[type='text'],input[type='search'],textarea,[contenteditable='true']):not(:disabled,[readonly]) {
+    cursor: text;
+  }
+}
+:is(.app-topbar,.app-shell-canvas) :is(a,button):focus-visible {
+  outline: 3px solid var(--sk-text);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--sk-gold);
+}
+html { scroll-padding-top: 80px; }

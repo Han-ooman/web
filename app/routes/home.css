@@ -378,3 +378,124 @@ body:has(.sam-home) .app-nav-item[data-active] {
     font-size: clamp(1.35rem, 6vw, 1.8rem);
   }
 }
+
+/* Keep the dictionary action prominent across themes and viewport sizes. */
+.sam-copy form input {
+  padding-inline-start: 42px;
+  font-size: 1rem;
+}
+.sam-copy form .mantine-Input-section[data-position="left"] {
+  color: #494033;
+}
+.sam-copy form button[type="submit"] {
+  min-height: 40px;
+  padding-inline: 10px;
+}
+.sam-copy
+  form
+  > .mantine-Stack-root
+  > .mantine-Group-root
+  .mantine-ActionIcon-root {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.sam-copy form:focus-within input {
+  box-shadow:
+    0 0 0 3px #18181b,
+    0 6px 0 #18181b25;
+}
+.sam-links .home-hub-card > .mantine-Group-root > svg {
+  color: #f5c435 !important;
+}
+.sam-links .home-hub-card:focus-visible {
+  outline-color: white;
+}
+.sam-menu .sam-links {
+  gap: 12px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sam-links .home-hub-card svg,
+  .sam-actions a,
+  .sam-feature a,
+  .sam-feature a svg,
+  .sam-art img {
+    transition: transform 220ms ease;
+  }
+  .sam-links a:hover > .mantine-Group-root > svg {
+    transform: translateX(3px);
+  }
+  .sam-feature a:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .sam-hero:focus-within .sam-art img {
+    transform: rotate(-2deg) scale(0.99);
+  }
+}
+@media (max-width: 48em) {
+  .sam-art {
+    width: clamp(125px, 37vw, 180px);
+  }
+  .sam-hero {
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .sam-copy {
+    gap: 13px;
+  }
+  .sam-copy > .mantine-Text-root {
+    line-height: 1.5;
+  }
+  .sam-actions {
+    gap: 14px;
+  }
+  .sam-menu .sam-links {
+    gap: 8px;
+  }
+}
+:root[data-mantine-color-scheme="dark"] .sam-hero {
+  color: #fff;
+}
+:root[data-mantine-color-scheme="dark"] .sam-hero::before {
+  background: #18181b;
+  box-shadow: 0 0 0 100vmax #18181b;
+}
+:root[data-mantine-color-scheme="dark"] .sam-copy h1 {
+  color: #fff;
+}
+:root[data-mantine-color-scheme="dark"] .sam-kicker {
+  color: #f5c435;
+}
+:root[data-mantine-color-scheme="dark"] .sam-copy > .mantine-Text-root,
+:root[data-mantine-color-scheme="dark"]
+  .sam-copy
+  form
+  > .mantine-Stack-root
+  > .mantine-Group-root
+  .mantine-Text-root {
+  color: #dedee3 !important;
+}
+:root[data-mantine-color-scheme="dark"] .sam-art {
+  background: radial-gradient(ellipse, #f5c43542, transparent 70%);
+}
+:root[data-mantine-color-scheme="dark"] .sam-art::before {
+  border-color: #f5c43566;
+}
+:root[data-mantine-color-scheme="dark"] .sam-actions a:first-child,
+:root[data-mantine-color-scheme="dark"] .sam-copy form button[type="submit"] {
+  color: #18181b;
+  background: #f5c435;
+}
+:root[data-mantine-color-scheme="dark"] .sam-copy form:focus-within input {
+  outline-color: #f5c435;
+  box-shadow: 0 0 0 3px #f5c435;
+}
+:root[data-mantine-color-scheme="dark"] .sam-feature {
+  background: #27272b;
+}
+:root[data-mantine-color-scheme="dark"] .sam-feature h2 {
+  color: #fff;
+}
+:root[data-mantine-color-scheme="dark"] .sam-links {
+  background: #212124;
+}
