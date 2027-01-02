@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { ActionIcon, Anchor, Box, Burger, Container, Group, Tooltip } from '@mantine/core';
-import { Search } from 'lucide-react';
+import { ActionIcon, Anchor, Box, Container, Group, Tooltip } from '@mantine/core';
+import { Menu, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle } from '../theme-toggle';
 import { Logo } from './logo';
@@ -76,12 +76,14 @@ export function Header() {
             </Tooltip>
             <ThemeToggle />
             <Box hiddenFrom="lg">
-              <Burger
-                opened={menuOpened}
+              <ActionIcon variant="subtle" color="gray"
+                aria-expanded={menuOpened}
                 onClick={() => setMenuOpened((v) => !v)}
                 aria-label={t('nav_openMenu')}
-                size="sm"
-              />
+                size="lg"
+              >
+                {menuOpened ? <X size={22} /> : <Menu size={22} />}
+              </ActionIcon>
             </Box>
           </Group>
         </Group>

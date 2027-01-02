@@ -19,6 +19,9 @@ import {
 } from "@mantine/core";
 import {
   ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  Utensils,
   BookOpen,
   Code2,
   Compass,
@@ -75,15 +78,12 @@ const WHATSAPP_GROUP_URL = withSambaskuUtm(
   "https://chat.whatsapp.com/Kw64lxFEGXfK5gw6T6GEoN?mode=gi_t",
 );
 
-const HUB_META: Record<
-  string,
-  { icon?: typeof Compass; iconSrc?: string; color?: string }
-> = {
+const HUB_META: Record<string, { icon: typeof Compass; color: string }> = {
   "/ruang-diskusi": { icon: MessagesSquare, color: "orange" },
   "/eksplorasi": { icon: Compass, color: "blue" },
   "/words": { icon: BookOpen, color: "teal" },
-  "/wisata": { iconSrc: "/explore-icons/wisata.svg" },
-  "/kuliner": { iconSrc: "/explore-icons/kuliner.svg" },
+  "/wisata": { icon: MapPin, color: "green" },
+  "/kuliner": { icon: Utensils, color: "orange" },
   "/faq": { icon: HelpCircle, color: "violet" },
   "/api-publik": { icon: Code2, color: "indigo" },
 };
@@ -157,6 +157,7 @@ export default function Home() {
                 fw={600}
               >
                 {t("explore_heading")}
+                <ArrowUpRight size={18} aria-hidden />
               </Anchor>
             </Stack>
           </div>
@@ -179,26 +180,14 @@ export default function Home() {
                 >
                   <Group justify="space-between" wrap="nowrap">
                     <Group gap="sm" wrap="nowrap">
-                      {meta.iconSrc ? (
-                        <Image
-                          src={meta.iconSrc}
-                          alt=""
-                          w={36}
-                          h={36}
-                          fit="contain"
-                        />
-                      ) : (
-                        Icon && (
-                          <ThemeIcon
-                            variant="light"
-                            color={meta.color}
-                            size="lg"
-                            radius="md"
-                          >
-                            <Icon size={18} />
-                          </ThemeIcon>
-                        )
-                      )}
+                      <ThemeIcon
+                        variant="light"
+                        color={meta.color}
+                        size="lg"
+                        radius="md"
+                      >
+                        <Icon size={18} aria-hidden />
+                      </ThemeIcon>
                       <Text size="sm" fw={700}>
                         {t(hub.labelKey)}
                       </Text>

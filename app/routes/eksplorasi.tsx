@@ -4,14 +4,24 @@ import {
   Card,
   Container,
   Group,
-  Image,
   SimpleGrid,
   Stack,
   Text,
   ThemeIcon,
   Title,
 } from "@mantine/core";
-import { BookOpen, Compass, MessagesSquare, Search } from "lucide-react";
+import {
+  BookOpen,
+  Landmark,
+  LibraryBig,
+  Store,
+  CalendarDays,
+  Utensils,
+  MapPin,
+  Compass,
+  MessagesSquare,
+  Search,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Route } from "./+types/eksplorasi";
 import { buildMetaTags } from "@/application/utils/seo";
@@ -50,37 +60,43 @@ export default function EksplorasiPage() {
     },
     {
       to: lp("/wisata"),
-      iconSrc: "/explore-icons/wisata.svg",
+      icon: MapPin,
+      color: "green",
       title: t("explore_cardWisata"),
       desc: t("explore_cardWisataDesc"),
     },
     {
       to: lp("/kuliner"),
-      iconSrc: "/explore-icons/kuliner.svg",
+      icon: Utensils,
+      color: "orange",
       title: t("explore_cardKuliner"),
       desc: t("explore_cardKulinerDesc"),
     },
     {
       to: lp("/acara"),
-      iconSrc: "/explore-icons/acara.svg",
+      icon: CalendarDays,
+      color: "grape",
       title: t("explore_cardEvent"),
       desc: t("explore_cardEventDesc"),
     },
     {
       to: lp("/usaha"),
-      iconSrc: "/explore-icons/usaha.svg",
+      icon: Store,
+      color: "blue",
       title: t("explore_cardUsaha"),
       desc: t("explore_cardUsahaDesc"),
     },
     {
       to: lp("/ensiklopedia"),
-      iconSrc: "/explore-icons/ensiklopedia.svg",
+      icon: LibraryBig,
+      color: "teal",
       title: t("explore_cardEncyclopedia"),
       desc: t("explore_cardEncyclopediaDesc"),
     },
     {
       to: lp("/layanan"),
-      iconSrc: "/explore-icons/layanan.svg",
+      icon: Landmark,
+      color: "indigo",
       title: t("explore_cardLayanan"),
       desc: t("explore_cardLayananDesc"),
     },
@@ -128,17 +144,15 @@ export default function EksplorasiPage() {
 function ExploreCard({
   to,
   icon: Icon,
-  iconSrc,
   title,
   desc,
   color,
 }: {
   to: string;
-  icon?: typeof Compass;
-  iconSrc?: string;
+  icon: typeof Compass;
   title: string;
   desc: string;
-  color?: string;
+  color: string;
 }) {
   return (
     <Card
@@ -154,19 +168,14 @@ function ExploreCard({
           align="center"
           justify="center"
           h={140}
-          bg={iconSrc ? undefined : `var(--mantine-color-${color}-0)`}
+          bg={`var(--mantine-color-${color}-0)`}
         >
-          {iconSrc ? (
-            <Image src={iconSrc} alt="" w={104} h={104} fit="contain" />
-          ) : (
-            Icon && (
-              <Icon
-                size={64}
-                strokeWidth={1.6}
-                style={{ color: `var(--mantine-color-${color}-6)` }}
-              />
-            )
-          )}
+          <Icon
+            aria-hidden
+            size={64}
+            strokeWidth={1.6}
+            style={{ color: `var(--mantine-color-${color}-7)` }}
+          />
         </Stack>
       </Card.Section>
       <Stack gap={4} pt="md">

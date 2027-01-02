@@ -200,7 +200,7 @@ export default function RuangDiskusiDetailPage() {
 
           <Text size="sm" c="dimmed">
             {author} · {formatDateId(help.created_at)}
-            {(help.upvotes ?? 0) > 0 ? ` · ↑ ${help.upvotes}` : ''}
+            {(help.upvotes ?? 0) > 0 ? <> · <ArrowBigUp size={15} aria-label="Dukungan" role="img" style={{ verticalAlign: 'middle' }} /> {help.upvotes}</> : ''}
           </Text>
 
           {help.body?.trim() ? (
@@ -293,7 +293,7 @@ export default function RuangDiskusiDetailPage() {
           ) : null}
 
           <Text size="sm" c="dimmed">
-            ↑ {help.upvotes ?? 0}
+            <ArrowBigUp size={15} aria-label="Dukungan" role="img" style={{ verticalAlign: 'middle' }} /> {help.upvotes ?? 0}
           </Text>
         </Stack>
 

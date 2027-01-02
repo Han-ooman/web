@@ -172,6 +172,9 @@ body:has(.sam-home) .app-nav-item[data-active] {
   color: #18181b;
 }
 .sam-feature a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: #f5c435;
   padding: 12px 18px;
   border-radius: 12px;
@@ -180,9 +183,7 @@ body:has(.sam-home) .app-nav-item[data-active] {
   font-weight: 700;
   box-shadow: 0 4px 0 #c9950e;
 }
-.sam-feature a:after {
-  content: " ↗";
-}
+
 .sam-menu .sam-links {
   background: #18181b;
   margin-left: -32px;

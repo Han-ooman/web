@@ -13,7 +13,7 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
-import { MessagesSquare, Smartphone } from 'lucide-react';
+import { ArrowBigUp, MessagesSquare, Smartphone } from 'lucide-react';
 import type { Route } from './+types/ruang-diskusi';
 import { listPublishedDiscussions } from '@/application/use-cases/discussion.use-case';
 import { buildMetaTags, buildDiscussionFaqJsonLd } from '@/application/utils/seo';
@@ -115,7 +115,7 @@ function HelpCard({ item }: { item: DiscussionPublicItem }) {
         </Text>
         <Group gap="xs" wrap="nowrap" justify="space-between">
           <Text size="xs" c="dimmed">
-            ↑ {item.upvotes ?? 0}
+            <ArrowBigUp size={15} aria-label="Dukungan" role="img" style={{ verticalAlign: 'middle' }} /> {item.upvotes ?? 0}
           </Text>
           <Text size="xs" c="dimmed" lineClamp={1}>
             {item.display_name?.trim() || item.username || 'Pengguna'} ·{' '}

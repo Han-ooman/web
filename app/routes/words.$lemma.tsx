@@ -20,6 +20,7 @@ import {
 } from '@mantine/core';
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   BookOpen,
   Layers,
@@ -455,7 +456,7 @@ export default function WordDetailPage() {
               size="sm"
               fw={600}
             >
-              {t('word_askDiscussionCtaButton')} →
+              {t('word_askDiscussionCtaButton')} <ArrowRight aria-hidden size={16} style={{ verticalAlign: 'middle' }} />
             </Anchor>
           </Stack>
         </Paper>

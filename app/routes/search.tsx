@@ -167,7 +167,9 @@ export default function SearchPage() {
                   {t('search_directionLabel')}
                 </Text>
                 <Badge size="sm" variant="outline">
-                  {searchIn === 'lemma' ? t('search_directionLemma') : t('search_directionTranslation')}
+                  {t(searchIn === 'lemma' ? 'search_langSambas' : 'search_langIndonesia')}
+                  <ArrowRight size={13} aria-hidden style={{ verticalAlign: 'middle', marginInline: 4 }} />
+                  {t(searchIn === 'lemma' ? 'search_langIndonesia' : 'search_langSambas')}
                 </Badge>
               </Group>
             </Group>
