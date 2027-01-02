@@ -499,3 +499,18 @@ body:has(.sam-home) .app-nav-item[data-active] {
 :root[data-mantine-color-scheme="dark"] .sam-links {
   background: #212124;
 }
+
+.sam-orbit {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.sam-orbit[data-ready] {
+  visibility: visible;
+}
+.sam-art:has(.sam-orbit[data-ready])::after {
+  display: none;
+}
+.sam-art > img {
+  position: relative;
+}
