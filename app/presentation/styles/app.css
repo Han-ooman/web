@@ -606,3 +606,11 @@ body {
   .app-topbar .mantine-Group-root {gap:6px}
 }
 :root[data-mantine-color-scheme='dark'] .brand-lockup {color:white}
+
+:root[data-mantine-color-scheme='dark'] .brand-lockup img {
+  content: url('/sambasku-mono.svg');
+}
+.brand-lockup {
+  line-height: 1;
+  white-space: nowrap;
+}

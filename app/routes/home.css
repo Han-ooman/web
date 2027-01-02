@@ -50,8 +50,8 @@ body:has(.sam-home) .app-nav-item[data-active] {
 }
 .sam-copy h1 {
   font-size: clamp(3rem, 5.2vw, 4.65rem);
-  letter-spacing: -0.065em;
-  line-height: 1.015;
+  letter-spacing: -0.05em;
+  line-height: 1.07;
   text-wrap: balance;
   color: #09090b;
 }
@@ -158,7 +158,7 @@ body:has(.sam-home) .app-nav-item[data-active] {
   min-height: 330px;
   position: relative;
   z-index: 1;
-  transform: rotate(-2deg);
+  transform: none;
   padding: 20px 24px 20px 0;
 }
 .sam-feature img {
@@ -258,7 +258,7 @@ body:has(.sam-home) .app-nav-item[data-active] {
     font-size: 0.94rem;
   }
   .sam-actions .mantine-Button-root {
-    flex: auto;
+    flex: 1 1 100%;
     padding-inline: 11px;
   }
   .sam-menu {
@@ -270,7 +270,6 @@ body:has(.sam-home) .app-nav-item[data-active] {
     flex-direction: row;
     padding: 14px;
     gap: 12px;
-    transform: rotate(-1deg);
   }
   .sam-feature img {
     width: 42%;
@@ -318,4 +317,60 @@ body:has(.sam-home) .app-nav-item[data-active] {
   text-decoration: underline;
   text-decoration-color: #f5c435;
   text-underline-offset: 3px;
+}
+
+.sam-copy > .mantine-Text-root {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.sam-kicker,
+.sam-feature h2 {
+  text-wrap: balance;
+}
+.sam-feature > .mantine-Stack-root {
+  min-width: 0;
+  align-items: center;
+  text-align: center;
+}
+.sam-feature h2 {
+  line-height: 1.12;
+}
+.sam-feature a {
+  white-space: nowrap;
+  padding-inline: clamp(10px, 1.3vw, 18px);
+}
+.sam-copy form input {
+  text-overflow: ellipsis;
+}
+.sam-actions .mantine-Button-root {
+  height: auto;
+  padding-block: 10px;
+}
+.sam-actions .mantine-Button-label {
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-width: 48em) {
+  .sam-copy {
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .sam-copy h1,
+  .sam-kicker,
+  .sam-copy > .mantine-Text-root {
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sam-kicker {
+    justify-content: center;
+    align-self: center;
+    max-width: 30ch;
+  }
+  .sam-copy form > .mantine-Stack-root > .mantine-Group-root {
+    justify-content: center;
+  }
+  .sam-feature h2 {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+  }
 }
